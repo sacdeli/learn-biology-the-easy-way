@@ -1,0 +1,3615 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ბიოატლასი 3D — ადამიანის ორგანოთა სისტემები</title>
+  <style>
+    /* ==========================================================================
+       1. დიზაინის სისტემა და ფერთა პალიტრა (სრულად ოფლაინ CSS)
+       ========================================================================== */
+    :root {
+      --bg-page: #f0f6fa;
+      --bg-surface: #ffffff;
+      --bg-subtle: #e6f0f7;
+      --canvas-bg-top: #0c192c;
+      --canvas-bg-bottom: #060d18;
+      --text-main: #0f2942;
+      --text-secondary: #3b556e;
+      --text-muted: #647d96;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --teal: #0d9488;
+      --teal-light: #ccfbf1;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --border: #d5e3ee;
+      --shadow-sm: 0 2px 8px rgba(15, 41, 66, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 41, 66, 0.09);
+      --shadow-lg: 0 16px 36px rgba(15, 41, 66, 0.14);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Sylfaen", "DejaVu Sans", "BPG Nino Mtavruli", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       2. ზედა სანავიგაციო პანელი (Header)
+       ========================================================================== */
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 0.8rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-main);
+      padding: 0.25rem 0.5rem;
+      border-radius: var(--radius-sm);
+      transition: var(--transition);
+    }
+
+    .brand-btn:hover {
+      background: var(--primary-light);
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+
+    .brand-name {
+      display: block;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-tag {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .breadcrumbs button {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .breadcrumbs button:hover {
+      text-decoration: underline;
+    }
+
+    .breadcrumbs .crumb-active {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       3. ღილაკები (Buttons)
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.35rem;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: var(--transition);
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.28);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.36);
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .btn-sm {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.85rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* ==========================================================================
+       4. მთავარი კონტეინერი და ხედები (Views)
+       ========================================================================== */
+    main {
+      flex: 1;
+      max-width: 1340px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .view {
+      display: none;
+      animation: fadeSlide 0.3s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       5. მისასალმებელი გვერდი (Welcome Screen)
+       ========================================================================== */
+    .welcome-banner {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem 2rem;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 2rem;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .portal-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--teal-light);
+      color: #0f766e;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.38rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .welcome-title {
+      font-size: clamp(1.6rem, 2.9vw, 2.35rem);
+      line-height: 1.25;
+      color: var(--text-main);
+      margin-bottom: 1rem;
+      font-weight: 800;
+    }
+
+    .welcome-desc {
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+    }
+
+    .welcome-illustration {
+      background: radial-gradient(circle at center, #113255 0%, #071324 100%);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 270px;
+      color: #e0f2fe;
+      text-align: center;
+      box-shadow: inset 0 0 32px rgba(14, 165, 233, 0.2);
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .guide-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .guide-step {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.75rem;
+      font-size: 1.05rem;
+    }
+
+    .guide-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .guide-card p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       6. ორგანოთა სისტემების კატალოგი (Catalog View)
+       ========================================================================== */
+    .catalog-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+      gap: 1.35rem;
+    }
+
+    .sys-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .sys-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--primary);
+    }
+
+    .sys-card-head {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .sys-icon-wrap {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sys-card h3 {
+      font-size: 1.15rem;
+      line-height: 1.3;
+    }
+
+    .sys-count-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--teal);
+      background: var(--teal-light);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-top: 0.25rem;
+    }
+
+    .sys-card p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.25rem;
+    }
+
+    .sys-card-btn {
+      width: 100%;
+      padding: 0.65rem 1rem;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #bae6fd;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.9rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .sys-card:hover .sys-card-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* ==========================================================================
+       7. 3D სიმულაციისა და ძირითადი ორგანოების ხედი (Simulation View)
+       ========================================================================== */
+    .sim-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .organ-selector-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .organ-selector-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .organ-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .organ-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: var(--transition);
+      touch-action: manipulation;
+    }
+
+    .organ-pill:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .organ-pill.active {
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+    }
+
+    .organ-pill .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.75;
+    }
+
+    /* 3D სცენისა და საინფორმაციო პანელის განლაგება */
+    .sim-workspace {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.4rem;
+      align-items: start;
+    }
+
+    .viewport-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .viewport-stage {
+      position: relative;
+      width: 100%;
+      height: 490px;
+      background: radial-gradient(circle at 50% 42%, #132847 0%, #071120 75%, #040912 100%);
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .viewport-stage:active {
+      cursor: grabbing;
+    }
+
+    canvas#atlasCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-overlay-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+
+    .model-badge {
+      background: rgba(12, 25, 44, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #f0f9ff;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      backdrop-filter: blur(4px);
+    }
+
+    .pulse-indicator {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      animation: blink 1.5s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .rotate-hint-badge {
+      background: rgba(12, 25, 44, 0.82);
+      color: #bae6fd;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .viewport-toolbar {
+      padding: 0.85rem 1rem;
+      background: #f8fbfd;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .tool-btn {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.5rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: var(--transition);
+      touch-action: manipulation;
+    }
+
+    .tool-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .tool-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* საინფორმაციო და 3-კითხვიანი ტესტის პანელი */
+    .details-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .edu-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .edu-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .edu-type-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .edu-card h2 {
+      font-size: 1.35rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-main);
+    }
+
+    .edu-desc {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+    }
+
+    .edu-subtitle {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .func-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .func-list li {
+      font-size: 0.9rem;
+      background: var(--bg-page);
+      padding: 0.55rem 0.8rem;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--teal);
+      color: var(--text-main);
+    }
+
+    .fact-callout {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+      font-size: 0.88rem;
+      color: #78350f;
+    }
+
+    /* ==========================================================================
+       8. თვითშემოწმების 3-კითხვიანი ტესტი (Quiz Panel)
+       ========================================================================== */
+    .quiz-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .quiz-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.85rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quiz-header h3 {
+      font-size: 1.1rem;
+      color: var(--text-main);
+    }
+
+    .quiz-score-pill {
+      background: var(--teal-light);
+      color: #0f766e;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+    }
+
+    .quiz-item {
+      margin-bottom: 1.15rem;
+      padding-bottom: 1.1rem;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .quiz-item:last-of-type {
+      border-bottom: none;
+      margin-bottom: 0.5rem;
+      padding-bottom: 0;
+    }
+
+    .quiz-q-text {
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+      color: var(--text-main);
+    }
+
+    .quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .q-opt-btn {
+      text-align: left;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.89rem;
+      font-family: inherit;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: var(--transition);
+      touch-action: manipulation;
+    }
+
+    .q-opt-btn:hover:not(:disabled) {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .q-opt-btn.is-correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #065f46;
+      font-weight: 700;
+    }
+
+    .q-opt-btn.is-wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #991b1b;
+    }
+
+    .q-explanation {
+      margin-top: 0.45rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .q-explanation.visible {
+      display: block;
+    }
+
+    .quiz-footer {
+      margin-top: 0.9rem;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 980px) {
+      .welcome-banner {
+        grid-template-columns: 1fr;
+        padding: 1.65rem 1.25rem;
+      }
+      .sim-workspace {
+        grid-template-columns: 1fr;
+      }
+      .viewport-stage {
+        height: 390px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .viewport-stage {
+        height: 330px;
+      }
+      .organ-pill {
+        font-size: 0.84rem;
+        padding: 0.48rem 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ზედა სანავიგაციო პანელი -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand-btn" id="homeLogoBtn" title="მთავარ გვერდზე დაბრუნება">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18"/>
+            <path d="M3 12h18"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">ბიოატლასი 3D</span>
+          <span class="brand-tag">ადამიანის ორგანოთა სისტემები</span>
+        </div>
+      </button>
+
+      <div class="nav-right">
+        <nav class="breadcrumbs" id="breadcrumbsNav" aria-label="ნავიგაცია">
+          <span class="crumb-active">მთავარი</span>
+        </nav>
+        <button type="button" class="btn btn-outline btn-sm" id="globalBackBtn" style="display: none;">
+          ← უკან
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. მისასალმებელი გვერდი -->
+    <section id="welcomeView" class="view active" aria-labelledby="welcomeTitle">
+      <div class="welcome-banner">
+        <div>
+          <div class="portal-tag">
+            <span>🔬</span> რეალისტური 3D ანატომიური ატლასი • სრულად ოფლაინ
+          </div>
+          <h1 id="welcomeTitle" class="welcome-title">
+            ისწავლე ადამიანის ორგანოთა სისტემები და თითოეული ორგანო რეალისტური 3D სიმულაციით
+          </h1>
+          <p class="welcome-desc">
+            ინტერაქციული საგანმანათლებლო პლატფორმა მოსწავლეებისთვის: აირჩიეთ სასურველი სისტემა, დაათვალიერეთ დეტალური, მოცულობითი 3D ანატომიური მოდელები 360°-ით, შეისწავლეთ თითოეული ორგანო და შეამოწმეთ ცოდნა ტესტებით.
+          </p>
+          <button type="button" class="btn btn-primary" id="startBtn">
+            დაწყება / სისტემების დათვალიერება →
+          </button>
+        </div>
+
+        <div class="welcome-illustration">
+          <svg width="210" height="185" viewBox="0 0 220 190" fill="none">
+            <ellipse cx="110" cy="95" rx="86" ry="32" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="5 5"/>
+            <ellipse cx="110" cy="95" rx="86" ry="32" transform="rotate(60 110 95)" stroke="#2dd4bf" stroke-width="1.6"/>
+            <ellipse cx="110" cy="95" rx="86" ry="32" transform="rotate(-60 110 95)" stroke="#60a5fa" stroke-width="1.6"/>
+            <circle cx="110" cy="95" r="34" fill="url(#atlasCore)"/>
+            <path d="M84 95H96L103 78L113 112L120 92H136" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <radialGradient id="atlasCore" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(102 85) scale(45)">
+                <stop stop-color="#38bdf8"/>
+                <stop offset="1" stop-color="#0284c7"/>
+              </radialGradient>
+            </defs>
+          </svg>
+          <p style="font-size: 0.86rem; color: #bae6fd; margin-top: 0.75rem;">
+            5 ორგანოთა სისტემა • 19 დეტალური 3D ანატომიური მოდელი • 72 კითხვა
+          </p>
+        </div>
+      </div>
+
+      <h2 style="font-size: 1.25rem; margin-bottom: 0.35rem;">როგორ გამოვიყენოთ 3D ატლასი?</h2>
+      <p style="color: var(--text-secondary); font-size: 0.94rem;">
+        პლატფორმა სრულად მუშაობს ინტერნეტის გარეშე სკოლის ბუკებზე, პლანშეტებსა და სმარტფონებზე:
+      </p>
+
+      <div class="guide-grid">
+        <div class="guide-card">
+          <div class="guide-step">1</div>
+          <h3>360°-ით ბრუნვა სივრცეში</h3>
+          <p>დააჭირეთ მაუსის ღილაკს ან შეეხეთ ეკრანს თითით და გადაადგილეთ ნებისმიერი მიმართულებით რეალისტური 3D ორგანოს დასათვალიერებლად.</p>
+        </div>
+        <div class="guide-card">
+          <div class="guide-step">2</div>
+          <h3>დეტალური ანატომიური მოდელები</h3>
+          <p>აირჩიეთ სისტემა ან მისი შემადგენელი კონკრეტული ორგანო — მოცულობითი 3D სცენა აჩვენებს ორგანოს აგებულებას, სისხლძარღვებსა და ფიზიოლოგიურ პროცესებს.</p>
+        </div>
+        <div class="guide-card">
+          <div class="guide-step">3</div>
+          <h3>3-კითხვიანი თვითშემოწმება</h3>
+          <p>თითოეულ სისტემასა და ძირითად ორგანოს ახლავს საკუთარი 3-კითხვიანი ტესტი მყისიერი ახსნა-განმარტებითა და ქულების დათვლით.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ორგანოთა სისტემების კატალოგი -->
+    <section id="catalogView" class="view" aria-labelledby="catalogTitle">
+      <div class="catalog-header">
+        <div>
+          <h2 id="catalogTitle" style="font-size: 1.65rem;">ორგანოთა სისტემების კატალოგი</h2>
+          <p style="color: var(--text-secondary);">აირჩიეთ სისტემა მისი რეალისტური 3D მოდელისა და შემადგენელი ორგანოების შესასწავლად.</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="catalogBackBtn">
+          ← მთავარ გვერდზე დაბრუნება
+        </button>
+      </div>
+
+      <div class="catalog-grid" id="catalogGrid"></div>
+    </section>
+
+    <!-- 3. სისტემისა და ინდივიდუალური ორგანოების 3D სიმულაცია -->
+    <section id="simulationView" class="view" aria-labelledby="activeEntityTitle">
+      <div class="sim-top-bar">
+        <div>
+          <span id="simSystemSubtitle" style="font-size: 0.85rem; font-weight: 700; color: var(--teal);">სისტემა</span>
+          <h2 id="simHeaderTitle" style="font-size: 1.5rem;">სისტემის დასახელება</h2>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="backToCatalogBtn">
+          ← სისტემების კატალოგში დაბრუნება
+        </button>
+      </div>
+
+      <div class="organ-selector-box">
+        <div class="organ-selector-label">
+          <span>🧬</span> ძირითადი ორგანოები (დააჭირეთ ორგანოს დეტალური 3D ილუსტრაციისა და 3 კითხვის სანახავად):
+        </div>
+        <div class="organ-pills" id="organPillsContainer"></div>
+      </div>
+
+      <div class="sim-workspace">
+        <!-- მარცხენა სვეტი: რეალისტური 3D ანატომიური სცენა -->
+        <div class="viewport-card">
+          <div class="viewport-stage" id="viewportStage">
+            <canvas id="atlasCanvas"></canvas>
+            <div class="canvas-overlay-top">
+              <div class="model-badge">
+                <span class="pulse-indicator"></span>
+                <span id="canvasModelName">3D მოდელი</span>
+              </div>
+              <div class="rotate-hint-badge">
+                შეეხეთ ან გაამოძრავეთ მაუსით 360°-ით მოსაბრუნებლად
+              </div>
+            </div>
+          </div>
+
+          <div class="viewport-toolbar">
+            <button type="button" class="tool-btn active" id="autoRotateBtn">⏸ ავტო-ბრუნვა: ჩართულია</button>
+            <button type="button" class="tool-btn" id="labelsToggleBtn">🏷 წარწერები: ჩართულია</button>
+            <button type="button" class="tool-btn" id="zoomInBtn">➕ მოახლოება</button>
+            <button type="button" class="tool-btn" id="zoomOutBtn">➖ დაშორება</button>
+            <button type="button" class="tool-btn" id="resetCamBtn">↺ საწყისი ხედი</button>
+          </div>
+        </div>
+
+        <!-- მარჯვენა სვეტი: საგანმანათლებლო აღწერა + 3-კითხვიანი ტესტი -->
+        <div class="details-column">
+          <article class="edu-card">
+            <div class="edu-card-header">
+              <span class="edu-type-tag" id="entityTypeBadge">ორგანოთა სისტემა</span>
+            </div>
+            <h2 id="activeEntityTitle">დასახელება</h2>
+            <p class="edu-desc" id="activeEntityDesc">აღწერა...</p>
+
+            <div class="edu-subtitle">📌 ძირითადი ფუნქციები:</div>
+            <ul class="func-list" id="activeFunctionsList"></ul>
+
+            <div class="fact-callout" id="activeFactBox">
+              <strong>💡 საინტერესო ფაქტი:</strong> <span id="activeFactText"></span>
+            </div>
+          </article>
+
+          <section class="quiz-card" aria-labelledby="quizHeading">
+            <div class="quiz-header">
+              <h3 id="quizHeading">📝 თვითშემოწმება (3 კითხვა)</h3>
+              <span class="quiz-score-pill" id="quizScoreBadge">შედეგი: 0 / 3</span>
+            </div>
+
+            <div id="quizQuestionsContainer"></div>
+
+            <div class="quiz-footer">
+              <button type="button" class="btn btn-outline btn-sm" id="resetQuizBtn">
+                ↻ ტესტის თავიდან გავლა
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    ბიოატლასი 3D • ინტერაქციული სასწავლო რესურსი ბიოლოგიაში • მუშაობს სრულად ოფლაინ რეჟიმში
+  </footer>
+
+  <!-- ========================================================================
+       JavaScript: მონაცემები და რეალისტური 3D ანატომიური რენდერის ძრავა (3D Meshes)
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         1. სრული ქართული საგანმანათლებლო მონაცემთა ბაზა
+         ====================================================================== */
+      const ATLAS_DATA = [
+        {
+          id: "circulatory",
+          title: "სისხლის მიმოქცევის სისტემა",
+          shortDesc: "გული და სისხლძარღვთა ჩაკეტილი სისტემა, რომელიც უზრუნველყოფს ჟანგბადისა და საკვები ნივთიერებების ტრანსპორტს მთელ ორგანიზმში.",
+          iconBg: "#fee2e2",
+          svgIcon: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg>`,
+          overview: {
+            renderKey: "circulatory_system",
+            name: "მთლიანი სისტემა",
+            description: "სისხლის მიმოქცევის სისტემა შედგება გულისა და სისხლძარღვებისგან (არტერიები, ვენები, კაპილარები). იგი ქმნის სისხლის მიმოქცევის დიდ და მცირე წრეებს.",
+            functions: [
+              "სატრანსპორტო — უჯრედებს აწვდის ჟანგბადსა და საკვებ ნივთიერებებს.",
+              "გამომყოფი — ქსოვილებიდან გამოაქვს ნახშირორჟანგი და დაშლის პროდუქტები.",
+              "დამცველობითი და თერმორეგულაციური — ინარჩუნებს სხეულის მუდმივ ტემპერატურას და იცავს ინფექციებისგან."
+            ],
+            fact: "ადამიანის სხეულში არსებული ყველა სისხლძარღვის საერთო სიგრძე დაახლოებით 100 000 კილომეტრს აღწევს.",
+            quiz: [
+              {
+                q: "1. რა არის სისხლის მიმოქცევის სისტემის მთავარი მამოძრავებელი ორგანო?",
+                options: ["გული", "ფილტვი", "ღვიძლი"],
+                correct: 0,
+                exp: "გული რიტმული შეკუმშვებით ტუმბავს სისხლს მთელ სხეულში."
+              },
+              {
+                q: "2. სისხლის მიმოქცევის რამდენი წრე აქვს ადამიანს?",
+                options: ["ერთი", "ორი (დიდი და მცირე)", "სამი"],
+                correct: 1,
+                exp: "ადამიანს აქვს სისხლის მიმოქცევის მცირე (ფილტვის) და დიდი (სხეულის) წრეები."
+              },
+              {
+                q: "3. რომელი სისხლძარღვები აკავშირებს არტერიებსა და ვენებს ქსოვილებში?",
+                options: ["ბრონქები", "კაპილარები", "ნეირონები"],
+                correct: 1,
+                exp: "კაპილარები უწვრილესი სისხლძარღვებია, სადაც ხდება ნივთიერებათა ცვლა."
+              }
+            ]
+          },
+          organs: [
+            {
+              id: "heart",
+              renderKey: "organ_heart",
+              name: "გული",
+              description: "გული ოთხსაკნიანი კუნთოვანი ორგანოა (ორი წინაგული და ორი პარკუჭი), რომელიც მუშაობს როგორც უწყვეტი ტუმბო და უზრუნველყოფს სისხლის მოძრაობას.",
+              functions: [
+                "მარჯვენა ნახევარი ვენურ სისხლს აგზავნის ფილტვებში ჟანგბადით გასამდიდრებლად.",
+                "მარცხენა ნახევარი არტერიულ სისხლს გადაისვრის აორტაში მთელი სხეულის მოსამარაგებლად.",
+                "გულის სარქვლები უზრუნველყოფს სისხლის მოძრაობას მხოლოდ ერთი მიმართულებით."
+              ],
+              fact: "მოსვენებულ მდგომარეობაში ადამიანის გული წუთში საშუალოდ 60–80-ჯერ იკუმშება და დღეში დაახლოებით 7 000 ლიტრ სისხლს გადატუმბავს.",
+              quiz: [
+                {
+                  q: "1. რამდენი საკნისგან შედგება ადამიანის გული?",
+                  options: ["2 საკნისგან", "3 საკნისგან", "4 საკნისგან (2 წინაგული და 2 პარკუჭი)"],
+                  correct: 2,
+                  exp: "ადამიანის გული ოთხსაკნიანია, რაც ხელს უშლის არტერიული და ვენური სისხლის შერევას."
+                },
+                {
+                  q: "2. რა ფუნქცია აქვს გულის სარქვლებს?",
+                  options: ["სისხლის უკუდინების თავიდან აცილება", "ჟანგბადის წარმოქმნა", "სისხლის გაგრილება"],
+                  correct: 0,
+                  exp: "სარქვლები იღება მხოლოდ ერთი მიმართულებით და ხელს უშლის სისხლის უკან დაბრუნებას."
+                },
+                {
+                  q: "3. გულის რომელ ნახევარში მიედინება ჟანგბადით მდიდარი (არტერიული) სისხლი?",
+                  options: ["მარჯვენა ნახევარში", "მარცხენა ნახევარში", "ორივეში ერთდროულად"],
+                  correct: 1,
+                  exp: "გულის მარცხენა წინაგულსა და მარცხენა პარკუჭში მოძრაობს არტერიული სისხლი."
+                }
+              ]
+            },
+            {
+              id: "arteries",
+              renderKey: "organ_arteries",
+              name: "არტერიები",
+              description: "არტერიები სქელკედლიანი და ელასტიკური სისხლძარღვებია, რომლებსაც სისხლი გულიდან ორგანოებისა და ქსოვილებისკენ მიაქვთ.",
+              functions: [
+                "უძლებენ გულის შეკუმშვის შედეგად წარმოქმნილ მაღალ წნევას.",
+                "ელასტიკური კედლების წყალობით უზრუნველყოფენ სისხლის უწყვეტ ნაკადს.",
+                "ტოტდებიან უფრო წვრილ არტერიოლებად ორგანოების თანაბარი მომარაგებისთვის."
+              ],
+              fact: "ყველაზე მსხვილი არტერია ადამიანის ორგანიზმში არის აორტა, რომლის დიამეტრი დაახლოებით 2.5–3 სანტიმეტრია.",
+              quiz: [
+                {
+                  q: "1. რა მიმართულებით მოძრაობს სისხლი არტერიებში?",
+                  options: ["ორგანოებიდან გულისკენ", "გულიდან ორგანოებისკენ", "მხოლოდ კუჭიდან ღვიძლისკენ"],
+                  correct: 1,
+                  exp: "ყველა არტერიას სისხლი გულიდან გამოაქვს."
+                },
+                {
+                  q: "2. რატომ აქვთ არტერიებს სქელი და ელასტიკური კედლები?",
+                  options: ["მაღალი წნევის გასაძლებად", "საკვების მოსანელებლად", "ნერვული იმპულსების გასატარებლად"],
+                  correct: 0,
+                  exp: "გულიდან გადასროლილი სისხლი მაღალი წნევით მოძრაობს, რასაც მტკიცე კედლები სჭირდება."
+                },
+                {
+                  q: "3. რა ჰქვია ადამიანის სხეულის ყველაზე მსხვილ არტერიას?",
+                  options: ["აორტა", "ტრაქეა", "ღრუ ვენა"],
+                  correct: 0,
+                  exp: "აორტა გამოდის გულის მარცხენა პარკუჭიდან და იწყებს სისხლის მიმოქცევის დიდ წრეს."
+                }
+              ]
+            },
+            {
+              id: "veins",
+              renderKey: "organ_veins",
+              name: "ვენები",
+              description: "ვენები სისხლძარღვებია, რომლებსაც სისხლი ორგანოებიდან და ქსოვილებიდან გულისკენ მიაქვთ. მათ შიგნით ჯიბისებრი სარქვლები აქვთ.",
+              functions: [
+                "აბრუნებენ ნახშირორჟანგით გაჯერებულ სისხლს გულის მარჯვენა წინაგულში.",
+                "ჯიბისებრი სარქვლებით ხელს უშლიან სისხლის ქვემოთ ჩამოღვრას.",
+                "ემსახურებიან სისხლის რეზერვუარის ფუნქციას ორგანიზმში."
+              ],
+              fact: "ქვედა კიდურების ვენებში სისხლის ზემოთ ასვლას ეხმარება ჩონჩხის კუნთების შეკუმშვა და ვენური სარქვლები.",
+              quiz: [
+                {
+                  q: "1. სად მიაქვთ სისხლი ვენებს?",
+                  options: ["გულიდან კუნთებისკენ", "ორგანოებიდან გულისკენ", "მხოლოდ თავის ტვინისკენ"],
+                  correct: 1,
+                  exp: "ვენებს სისხლი ქსოვილებიდან გულისკენ მიაქვთ."
+                },
+                {
+                  q: "2. რა სტრუქტურა გვხვდება ვენების შიგნით სისხლის უკუდინების შესაჩერებლად?",
+                  options: ["ხრტილოვანი რგოლები", "ჯიბისებრი სარქვლები", "ალვეოლები"],
+                  correct: 1,
+                  exp: "ჯიბისებრი სარქვლები არ აძლევენ სისხლს საშუალებას, სიმძიმის ძალით უკან დაბრუნდეს."
+                },
+                {
+                  q: "3. როგორია სისხლის წნევა ვენებში არტერიებთან შედარებით?",
+                  options: ["ბევრად დაბალი", "ბევრად მაღალი", "ზუსტად ერთნაირი"],
+                  correct: 0,
+                  exp: "ვენებში სისხლი დაბალი წნევით და შედარებით ნელა მიედინება."
+                }
+              ]
+            },
+            {
+              id: "capillaries",
+              renderKey: "organ_capillaries",
+              name: "კაპილარები",
+              description: "კაპილარები მიკროსკოპული, ერთშრიანი კედლის მქონე სისხლძარღვებია, რომლებიც ქმნიან ხშირ ბადეს ყველა ორგანოს უჯრედებს შორის.",
+              functions: [
+                "ახორციელებენ აირთა ცვლას — ჟანგბადი გადადის უჯრედებში, ნახშირორჟანგი კი სისხლში.",
+                "უჯრედებს აწვდიან გლუკოზას, ამინომჟავებსა და ვიტამინებს.",
+                "აგროვებენ უჯრედული ცვლის ნარჩენ პროდუქტებს."
+              ],
+              fact: "კაპილარის დიამეტრი იმდენად მცირეა (დაახლოებით 7–8 მიკრომეტრი), რომ სისხლის წითელი უჯრედები მასში ერთმანეთის მიყოლებით, მწკრივად გადიან.",
+              quiz: [
+                {
+                  q: "1. რამდენი შრისგან შედგება კაპილარის კედელი?",
+                  options: ["ერთი უჯრედული შრისგან", "სამი სქელი კუნთოვანი შრისგან", "ხრტილოვანი ფენისგან"],
+                  correct: 0,
+                  exp: "თხელი ერთშრიანი კედელი აადვილებს ნივთიერებებისა და აირების დიფუზიას."
+                },
+                {
+                  q: "2. რა მთავარი პროცესი მიმდინარეობს კაპილარებში?",
+                  options: ["ნივთიერებათა და აირთა ცვლა სისხლსა და ქსოვილებს შორის", "საკვების მექანიკური დაქუცმაცება", "ძვლების გამაგრება"],
+                  correct: 0,
+                  exp: "სწორედ კაპილარებში ხდება ჟანგბადისა და საკვების გადაცემა უჯრედებისთვის."
+                },
+                {
+                  q: "3. როგორია სისხლის მოძრაობის სიჩქარე კაპილარებში?",
+                  options: ["ყველაზე ნელი", "ყველაზე სწრაფი", "სისხლი საერთოდ არ მოძრაობს"],
+                  correct: 0,
+                  exp: "ნელი დინება საკმარის დროს იძლევა ნივთიერებათა სრულფასოვანი ცვლისთვის."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "respiratory",
+          title: "სასუნთქი სისტემა",
+          shortDesc: "სასუნთქი გზები და ფილტვები, რომლებიც ორგანიზმს ამარაგებენ ჟანგბადით და გამოდევნიან ნახშირორჟანგს.",
+          iconBg: "#e0f2fe",
+          svgIcon: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M12 12c-3 0-6 2-7 6-1 3 1 4 3 4 2.5 0 4-2 4-5v-5"/><path d="M12 12c3 0 6 2 7 6 1 3-1 4-3 4-2.5 0-4-2-4-5v-5"/></svg>`,
+          overview: {
+            renderKey: "respiratory_system",
+            name: "მთლიანი სისტემა",
+            description: "სასუნთქი სისტემა შედგება ჰაერგამტარი გზებისა (ცხვირის ღრუ, ხახა, ხორხი, ტრაქეა, ბრონქები) და აირთა ცვლის მთავარი ორგანოების — ფილტვებისგან.",
+            functions: [
+              "ამდიდრებს სისხლს ჟანგბადით (O₂) და ათავისუფლებს ნახშირორჟანგისგან (CO₂).",
+              "ასუფთავებს, ათბობს და ატენიანებს ჩასუნთქულ ჰაერს.",
+              "მონაწილეობს ბგერების წარმოქმნასა და ყნოსვაში."
+            ],
+            fact: "ადამიანი დღე-ღამეში საშუალოდ 20 000-ჯერ ჩაისუნთქავს და ამოისუნთქავს.",
+            quiz: [
+              {
+                q: "1. რომელი აირი გადადის ჩასუნთქული ჰაერიდან სისხლში?",
+                options: ["ჟანგბადი (O₂)", "აზოტი", "ნახშირბადის მონოქსიდი"],
+                correct: 0,
+                exp: "ჟანგბადი აუცილებელია უჯრედული სუნთქვისა და ენერგიის წარმოქმნისთვის."
+              },
+              {
+                q: "2. რა მოსდის ჰაერს ცხვირის ღრუში გავლისას?",
+                options: ["თბება, ტენიანდება და იწმინდება მტვრისგან", "მხოლოდ ცივდება", "იშლება წყალბადად"],
+                correct: 0,
+                exp: "ცხვირის ღრუს ლორწოვანი გარსი და წამწამები ფილტრავს და ათბობს ჰაერს."
+              },
+              {
+                q: "3. რომელი კუნთი მონაწილეობს აქტიურად სუნთქვით მოძრაობებში?",
+                options: ["დიაფრაგმა", "ბიცეფსი", "საღეჭი კუნთი"],
+                correct: 0,
+                exp: "დიაფრაგმა გუმბათოვანი კუნთია, რომელიც ფილტვების გაფართოებას უწყობს ხელს."
+              }
+            ]
+          },
+          organs: [
+            {
+              id: "lungs",
+              renderKey: "organ_lungs",
+              name: "ფილტვები",
+              description: "ფილტვები წყვილი ღრუბლისებრი ორგანოა გულმკერდის ღრუში, სადაც მილიონობით ალვეოლის საშუალებით ხორციელდება აირთა ცვლა.",
+              functions: [
+                "ალვეოლების თხელი კედლების გავლით ჟანგბადს გადასცემს კაპილარების სისხლს.",
+                "სისხლიდან იღებს ნახშირორჟანგს ამოსასუნთქად.",
+                "არეგულირებს ორგანიზმის მჟავა-ტუტოვან წონასწორობას."
+              ],
+              fact: "ორივე ფილტვში ერთად დაახლოებით 300–500 მილიონი ალვეოლაა, რომელთა საერთო ზედაპირის ფართობი ჩოგბურთის კორტის ტოლია.",
+              quiz: [
+                {
+                  q: "1. სად მდებარეობს ადამიანის ფილტვები?",
+                  options: ["მუცლის ღრუში", "გულმკერდის ღრუში", "თავის ქალაში"],
+                  correct: 1,
+                  exp: "ფილტვები დაცულია გულმკერდის ყაფაზით (ნეკნებით)."
+                },
+                {
+                  q: "2. რა ეწოდება ფილტვების მიკროსკოპულ ბუშტუკებს, სადაც აირთა ცვლა ხდება?",
+                  options: ["ალვეოლები", "ნეფრონები", "ხაოები"],
+                  correct: 0,
+                  exp: "ალვეოლები დაფარულია კაპილარების ხშირი ქსელით."
+                },
+                {
+                  q: "3. რამდენი წილისგან შედგება მარჯვენა და მარცხენა ფილტვი?",
+                  options: ["მარჯვენა 3, მარცხენა 2 წილისგან", "ორივე 5 წილისგან", "ორივე 1 წილისგან"],
+                  correct: 0,
+                  exp: "მარცხენა ფილტვს 2 წილი აქვს, რადგან მარცხენა მხარეს გულია განთავსებული."
+                }
+              ]
+            },
+            {
+              id: "trachea",
+              renderKey: "organ_trachea",
+              name: "ტრაქეა",
+              description: "ტრაქეა (სასულე) 10–12 სმ სიგრძის ჰაერგამტარი მილია, რომელიც შედგება ხრტილოვანი ნახევარრგოლებისგან და აკავშირებს ხორხს ბრონქებთან.",
+              functions: [
+                "ატარებს ჰაერს ხორხიდან მარჯვენა და მარცხენა ბრონქებისკენ.",
+                "ხრტილოვანი ნახევარრგოლები ხელს უშლის მილის კედლების შეწებებას.",
+                "მოციმციმე ეპითელიუმით დევნის მტვრის ნაწილაკებს ზემოთ."
+              ],
+              fact: "ტრაქეის უკანა კედელი რბილია, რათა მის უკან მდებარე საყლაპავ მილში საკვების გავლას ხელი არ შეუშალოს.",
+              quiz: [
+                {
+                  q: "1. რისგან შედგება ტრაქეის კედელი, რომ იგი მუდმივად ღია დარჩეს?",
+                  options: ["ხრტილოვანი ნახევარრგოლებისგან", "მყარი ძვლისგან", "მხოლოდ ცხიმოვანი ქსოვილისგან"],
+                  correct: 0,
+                  exp: "ხრტილოვანი ნახევარრგოლები უნარჩუნებენ ტრაქეას ფორმას ნებისმიერ მდგომარეობაში."
+                },
+                {
+                  q: "2. რომელ ორგანოებს აკავშირებს ტრაქეა ერთმანეთთან?",
+                  options: ["ხორხსა და ბრონქებს", "კუჭსა და ნაწლავს", "გულსა და აორტას"],
+                  correct: 0,
+                  exp: "ჰაერი ხორხიდან გადადის ტრაქეაში, რომელიც ქვემოთ ორ მთავარ ბრონქად იყოფა."
+                },
+                {
+                  q: "3. როგორ ასუფთავებს ტრაქეა ჩასუნთქულ ჰაერს?",
+                  options: ["მოციმციმე ეპითელიუმის წამწამებითა და ლორწოთი", "კუჭის წვენით", "სისხლის წნევით"],
+                  correct: 0,
+                  exp: "წამწამები მტვერსა და მიკროორგანიზმებს ხახისკენ გამოდევნიან."
+                }
+              ]
+            },
+            {
+              id: "bronchi",
+              renderKey: "organ_bronchi",
+              name: "ბრონქები",
+              description: "ბრონქები ტრაქეის განშტოებებია, რომლებიც შედიან ფილტვებში და ქმნიან ხისებრ სტრუქტურას — ბრონქულ ხეს.",
+              functions: [
+                "ანაწილებენ ჩასუნთქულ ჰაერს ორივე ფილტვის ყველა წილში.",
+                "წვრილი ბრონქიოლების საშუალებით ჰაერი მიჰყავთ ალვეოლებამდე.",
+                "არეგულირებენ ჰაერის ნაკადს გლუვი კუნთების ტონუსის ცვლილებით."
+              ],
+              fact: "ბრონქული ხე ფილტვებში 20-ზე მეტჯერ იტოტება, სანამ უწვრილეს ბრონქიოლებამდე მივა.",
+              quiz: [
+                {
+                  q: "1. რა ეწოდება ბრონქების განშტოებათა სისტემას ფილტვებში?",
+                  options: ["ბრონქული ხე", "ნერვული კვანძი", "სისხლძარღვთა წრე"],
+                  correct: 0,
+                  exp: "მრავალჯერადი დატოტვის გამო მას ბრონქულ ხეს უწოდებენ."
+                },
+                {
+                  q: "2. რით მთავრდება უწვრილესი ბრონქიოლები?",
+                  options: ["ალვეოლებით", "სახსრებით", "კაპილარული სარქვლებით"],
+                  correct: 0,
+                  exp: "ბრონქიოლების ბოლოებზე განლაგებულია ფილტვის ბუშტუკები — ალვეოლები."
+                },
+                {
+                  q: "3. რამდენ მთავარ ბრონქად იყოფა ტრაქეა?",
+                  options: ["ორად (მარჯვენა და მარცხენა)", "ოთხად", "ათად"],
+                  correct: 0,
+                  exp: "თითოეული მთავარი ბრონქი შედის შესაბამის ფილტვში."
+                }
+              ]
+            },
+            {
+              id: "diaphragm",
+              renderKey: "organ_diaphragm",
+              name: "დიაფრაგმა",
+              description: "დიაფრაგმა გუმბათისებრი კუნთოვანი ძგიდეა, რომელიც ერთმანეთისგან ყოფს გულმკერდისა და მუცლის ღრუებს და მთავარი სასუნთქი კუნთია.",
+              functions: [
+                "შეკუმშვისას ბრტყელდება, ზრდის გულმკერდის ღრუს მოცულობას და იწვევს ჩასუნთქვას.",
+                "მოდუნებისას იღებს გუმბათის ფორმას და უზრუნველყოფს ამოსუნთქვას.",
+                "ეხმარება ვენური სისხლის გულისკენ დაბრუნებას წნევის ცვლილებით."
+              ],
+              fact: "დიაფრაგმის უეცარი, უნებლიე სპაზმური შეკუმშვა იწვევს სლოკინს.",
+              quiz: [
+                {
+                  q: "1. რომელ ორ ღრუს ყოფს ერთმანეთისგან დიაფრაგმა?",
+                  options: ["გულმკერდისა და მუცლის ღრუებს", "თავის ქალასა და კისერს", "მარჯვენა და მარცხენა ფილტვს"],
+                  correct: 0,
+                  exp: "დიაფრაგმა ქმნის გულმკერდის ღრუს ქვედა კედელს."
+                },
+                {
+                  q: "2. რა ემართება დიაფრაგმას ჩასუნთქვის დროს?",
+                  options: ["იკუმშება და ეშვება ქვემოთ (ბრტყელდება)", "მოდუნდება და ადის ზემოთ", "საერთოდ არ იცვლის ფორმას"],
+                  correct: 0,
+                  exp: "ქვემოთ დაშვებისას გულმკერდის ღრუ ფართოვდება და ჰაერი ფილტვებში შედის."
+                },
+                {
+                  q: "3. რა ფორმა აქვს დიაფრაგმას მოსვენებულ (ამოსუნთქულ) მდგომარეობაში?",
+                  options: ["გუმბათისებრი", "სრულიად სწორი ხაზის", "სპირალური"],
+                  correct: 0,
+                  exp: "მოდუნებული დიაფრაგმა გუმბათივით არის ამოზნექილი გულმკერდის ღრუსკენ."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "nervous",
+          title: "ნერვული სისტემა",
+          shortDesc: "თავისა და ზურგის ტვინი, პერიფერიული ნერვები. მართავს ორგანიზმის ყველა პროცესს, რეფლექსებსა და აზროვნებას.",
+          iconBg: "#ede9fe",
+          svgIcon: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.54Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.54Z"/></svg>`,
+          overview: {
+            renderKey: "nervous_system",
+            name: "მთლიანი სისტემა",
+            description: "ნერვული სისტემა იყოფა ცენტრალურ (თავისა და ზურგის ტვინი) და პერიფერიულ (ნერვები და ნერვული კვანძები) ნაწილებად. იგი აკონტროლებს სხეულის ყველა რეაქციას.",
+            functions: [
+              "იღებს და აანალიზებს ინფორმაციას გარემოდან და შინაგანი ორგანოებიდან.",
+              "უზრუნველყოფს ორგანოთა სისტემების შეთანხმებულ მუშაობას.",
+              "განაპირობებს მეხსიერებას, აზროვნებას, მეტყველებასა და ემოციებს."
+            ],
+            fact: "ნერვული იმპულსი ნეირონებში წამში 120 მეტრამდე სიჩქარით ვრცელდება.",
+            quiz: [
+              {
+                q: "1. რომელი ორგანოები ქმნიან ცენტრალურ ნერვულ სისტემას?",
+                options: ["თავის ტვინი და ზურგის ტვინი", "გული და ფილტვები", "კუჭი და ღვიძლი"],
+                correct: 0,
+                exp: "თავისა და ზურგის ტვინი ცენტრალური ნერვული სისტემის მთავარი ნაწილებია."
+              },
+              {
+                q: "2. რა ეწოდება ორგანიზმის საპასუხო რეაქციას გაღიზიანებაზე ნერვული სისტემის მონაწილეობით?",
+                options: ["რეფლექსი", "დიფუზია", "ოსმოსი"],
+                correct: 0,
+                exp: "რეფლექსი ნერვული სისტემის მოქმედების ძირითადი ფორმაა."
+              },
+              {
+                q: "3. რა სახის სიგნალებით გადაიცემა ინფორმაცია ნერვულ სისტემაში?",
+                options: ["ელექტროქიმიური იმპულსებით", "მხოლოდ ბგერითი ტალღებით", "ჰაერის წნევით"],
+                correct: 0,
+                exp: "ნეირონები ელექტრულ იმპულსებს წარმოქმნიან და სინაფსებით გადასცემენ."
+              }
+            ]
+          },
+          organs: [
+            {
+              id: "brain",
+              renderKey: "organ_brain",
+              name: "თავის ტვინი",
+              description: "თავის ტვინი მოთავსებულია თავის ქალას ღრუში. იგი შედგება დიდი ნახევარსფეროების, ნათხემისა და ტვინის ღეროსგან.",
+              functions: [
+                "დიდი ნახევარსფეროების ქერქი მართავს აზროვნებას, მეხსიერებასა და ნებით მოძრაობებს.",
+                "ნათხემი უზრუნველყოფს მოძრაობის კოორდინაციასა და წონასწორობას.",
+                "მოგრძო ტვინი აკონტროლებს სუნთქვასა და გულისცემას."
+              ],
+              fact: "ადამიანის თავის ტვინი დაახლოებით 86 მილიარდ ნეირონს შეიცავს და სხეულის ჟანგბადის 20%-ს მოიხმარს.",
+              quiz: [
+                {
+                  q: "1. თავის ტვინის რომელი ნაწილი აგებს პასუხს წონასწორობასა და მოძრაობის კოორდინაციაზე?",
+                  options: ["ნათხემი", "ყნოსვის ბოლქვი", "საყლაპავი"],
+                  correct: 0,
+                  exp: "ნათხემი არეგულირებს კუნთების შეთანხმებულ მოქმედებას და წონასწორობას."
+                },
+                {
+                  q: "2. სად არის დაცული თავის ტვინი?",
+                  options: ["თავის ქალას ღრუში", "ხერხემლის არხში", "გულმკერდის ღრუში"],
+                  correct: 0,
+                  exp: "თავის ქალას მყარი ძვლები საიმედოდ იცავს თავის ტვინს დაზიანებისგან."
+                },
+                {
+                  q: "3. თავის ტვინის რომელ ნაწილშია მოთავსებული მეხსიერებისა და აზროვნების ცენტრები?",
+                  options: ["დიდი ნახევარსფეროების ქერქში", "ზურგის ტვინის ბოლოში", "ხორხში"],
+                  correct: 0,
+                  exp: "დიდი ნახევარსფეროების ქერქი უმაღლესი ნერვული მოქმედების ცენტრია."
+                }
+              ]
+            },
+            {
+              id: "spinal_cord",
+              renderKey: "organ_spinal_cord",
+              name: "ზურგის ტვინი",
+              description: "ზურგის ტვინი 40–45 სმ სიგრძის თეთრი ზონარია, რომელიც მოთავსებულია ხერხემლის არხში და აკავშირებს თავის ტვინს სხეულთან.",
+              functions: [
+                "გამტარი ფუნქცია — ატარებს იმპულსებს ორგანოებიდან თავის ტვინისკენ და პირიქით.",
+                "რეფლექტორული ფუნქცია — ახორციელებს მარტივ მოძრაობით რეფლექსებს (მაგ. ცხელი საგნიდან ხელის უცებ მოშორება).",
+                "მისგან გამოდის 31 წყვილი ზურგის ტვინის ნერვი."
+              ],
+              fact: "ცხელ საგანზე შეხებისას ხელის უკან გაწევის რეფლექსი ზურგის ტვინის დონეზე სრულდება მანამ, სანამ ტკივილის სიგნალი თავის ტვინამდე მიაღწევს.",
+              quiz: [
+                {
+                  q: "1. სად მდებარეობს ზურგის ტვინი?",
+                  options: ["ხერხემლის არხში", "ნეკნებს შორის", "მუცლის ღრუში"],
+                  correct: 0,
+                  exp: "ხერხემლის მალები ქმნიან დამცავ არხს ზურგის ტვინისთვის."
+                },
+                {
+                  q: "2. რამდენი წყვილი ნერვი გამოდის ზურგის ტვინიდან?",
+                  options: ["31 წყვილი", "12 წყვილი", "5 წყვილი"],
+                  correct: 0,
+                  exp: "ზურგის ტვინიდან გამომავალი 31 წყვილი ნერვი აკონტროლებს ტანსა და კიდურებს."
+                },
+                {
+                  q: "3. რა არის ზურგის ტვინის ორი მთავარი ფუნქცია?",
+                  options: ["რეფლექტორული და გამტარი", "საჭმლის მონელება და სუნთქვა", "სისხლის წარმოქმნა და ფილტრაცია"],
+                  correct: 0,
+                  exp: "ზურგის ტვინი ახორციელებს რეფლექსებს და ატარებს ნერვულ იმპულსებს."
+                }
+              ]
+            },
+            {
+              id: "nerves",
+              renderKey: "organ_nerves",
+              name: "ნერვები და ნეირონები",
+              description: "ნერვები ნეირონების გრძელი მორჩების (აქსონების) კონებია, რომლებიც ქმნიან პერიფერიულ ნერვულ სისტემას და აღწევენ სხეულის ყველა წერტილამდე.",
+              functions: [
+                "მგრძნობიარე ნერვებს სიგნალი მიაქვთ რეცეპტორებიდან ცენტრალურ ნერვულ სისტემაში.",
+                "მამოძრავებელ ნერვებს ბრძანება მიაქვთ ტვინიდან კუნთებსა და ჯირკვლებამდე.",
+                "სინაფსების საშუალებით ნეირონები ერთმანეთს გადასცემენ იმპულსებს."
+              ],
+              fact: "ადამიანის სხეულის ყველაზე გრძელი ნერვი საჯდომი ნერვია, რომელიც ზურგის ქვედა ნაწილიდან ტერფამდე ეშვება.",
+              quiz: [
+                {
+                  q: "1. რა ეწოდება ნეირონის გრძელ მორჩს, რომელიც ატარებს იმპულსს უჯრედის სხეულიდან?",
+                  options: ["აქსონი", "ალვეოლა", "ნეფრონი"],
+                  correct: 0,
+                  exp: "აქსონი ატარებს ნერვულ იმპულსს სხვა ნეირონის ან კუნთის მიმართულებით."
+                },
+                {
+                  q: "2. რა ეწოდება ადგილს, სადაც ორი ნეირონი ერთმანეთს უკავშირდება?",
+                  options: ["სინაფსი", "სახსარი", "სარქველი"],
+                  correct: 0,
+                  exp: "სინაფსი ნეირონებს შორის კონტაქტის ზონაა."
+                },
+                {
+                  q: "3. რა ფუნქცია აქვთ მგრძნობიარე ნერვებს?",
+                  options: ["რეცეპტორებიდან ინფორმაციის მიტანა ტვინში", "კუნთების შეკუმშვა", "სისხლის გადატუმბვა"],
+                  correct: 0,
+                  exp: "მგრძნობიარე ნეირონები აღიქვამენ სინათლეს, ბგერას, ტემპერატურასა და შეხებას."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "digestive",
+          title: "საჭმლის მომნელებელი სისტემა",
+          shortDesc: "საჭმლის მომნელებელი არხი და ჯირკვლები, რომლებიც საკვებს შლიან ორგანიზმის მიერ ასათვისებელ ნივთიერებებად.",
+          iconBg: "#d1fae5",
+          svgIcon: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v4c0 1.5-2 2-2 5 0 3.5 2.5 5 6 5 2.5 0 4-1.5 4-4 0-2-1.5-3.5-3.5-3.5H12"/><path d="M12 17v4"/></svg>`,
+          overview: {
+            renderKey: "digestive_system",
+            name: "მთლიანი სისტემა",
+            description: "საჭმლის მომნელებელი სისტემა მოიცავს პირის ღრუს, საყლაპავს, კუჭს, წვრილ და მსხვილ ნაწლავებს, ასევე ღვიძლსა და პანკრეასს.",
+            functions: [
+              "საკვების მექანიკური დაქუცმაცება და ფერმენტული (ქიმიური) დაშლა.",
+              "დაშლილი საკვები ნივთიერებების შეწოვა სისხლსა და ლიმფაში.",
+              "მოუნელებელი ნარჩენების გამოყოფა ორგანიზმიდან."
+            ],
+            fact: "საჭმლის მომნელებელი ტრაქტის საერთო სიგრძე ზრდასრულ ადამიანში დაახლოებით 8–9 მეტრია.",
+            quiz: [
+              {
+                q: "1. სად იწყება საჭმლის მონელების პროცესი?",
+                options: ["პირის ღრუში", "კუჭში", "მსხვილ ნაწლავში"],
+                correct: 0,
+                exp: "პირის ღრუში საკვები ქუცმაცდება კბილებით და მუშავდება ნერწყვის ფერმენტებით."
+              },
+              {
+                q: "2. რა ეწოდება ბიოლოგიურ კატალიზატორებს, რომლებიც შლიან საკვებ ნივთიერებებს?",
+                options: ["ფერმენტები", "ჰორმონები", "ანტისხეულები"],
+                correct: 0,
+                exp: "ფერმენტები შლიან რთულ ცილებს, ცხიმებსა და ნახშირწყლებს მარტივ მოლეკულებად."
+              },
+              {
+                q: "3. რომელი ჯირკვალი გამოიმუშავებს ნაღველს?",
+                options: ["ღვიძლი", "ფარისებრი ჯირკვალი", "ნათხემი"],
+                correct: 0,
+                exp: "ღვიძლის მიერ გამომუშავებული ნაღველი ეხმარება ცხიმების დაშლას."
+              }
+            ]
+          },
+          organs: [
+            {
+              id: "esophagus",
+              renderKey: "organ_esophagus",
+              name: "საყლაპავი მილი",
+              description: "საყლაპავი მილი დაახლოებით 25 სმ სიგრძის კუნთოვანი მილია, რომელიც აკავშირებს ხახას კუჭთან და გადააადგილებს საკვების გუნდას.",
+              functions: [
+                "კუნთების ტალღისებრი შეკუმშვით (პერისტალტიკით) საკვები გადააქვს კუჭში.",
+                "ქვედა სფინქტერით ხელს უშლის კუჭის მჟავა წვენის უკან ამოსვლას.",
+                "ლორწოვანი გარსით აადვილებს საკვების სრიალს."
+              ],
+              fact: "პერისტალტიკის წყალობით საკვები კუჭში მაშინაც კი გადავა, თუ ადამიანი თავდაყირა დადგება.",
+              quiz: [
+                {
+                  q: "1. რა ეწოდება საყლაპავი მილის კუნთების ტალღისებრ შეკუმშვას?",
+                  options: ["პერისტალტიკა", "დიფუზია", "სისტოლა"],
+                  correct: 0,
+                  exp: "პერისტალტიკა უზრუნველყოფს საკვების გადაადგილებას საყლაპავსა და ნაწლავებში."
+                },
+                {
+                  q: "2. რომელ ორგანოებს აკავშირებს საყლაპავი მილი?",
+                  options: ["ხახასა და კუჭს", "კუჭსა და მსხვილ ნაწლავს", "ცხვირის ღრუსა და ფილტვებს"],
+                  correct: 0,
+                  exp: "გადაყლაპული საკვები ხახიდან საყლაპავის გავლით ხვდება კუჭში."
+                },
+                {
+                  q: "3. რა იცავს საყლაპავს კუჭის მჟავა წვენის მოხვედრისგან?",
+                  options: ["ქვედა საყლაპავი სფინქტერი (მომჭერი კუნთი)", "ხრტილოვანი რგოლები", "ალვეოლები"],
+                  correct: 0,
+                  exp: "სფინქტერი იღება საკვების გასატარებლად და შემდეგ მჭიდროდ იხურება."
+                }
+              ]
+            },
+            {
+              id: "stomach",
+              renderKey: "organ_stomach",
+              name: "კუჭი",
+              description: "კუჭი საჭმლის მომნელებელი სისტემის ყველაზე ფართო, J-ის ფორმის კუნთოვანი ორგანოა, სადაც საკვები მუშავდება კუჭის წვენით.",
+              functions: [
+                "გროვდება მიღებული საკვები და კუნთების შეკუმშვით ერევა კუჭის წვენს.",
+                "ფერმენტი პეფსინი იწყებს ცილების დაშლას.",
+                "მარილმჟავა ანადგურებს საკვებთან ერთად მოხვედრილ ბაქტერიებს."
+              ],
+              fact: "კუჭის შიდა კედელი დაფარულია სპეციალური დამცავი ლორწოთი, რათა მარილმჟავამ თავად კუჭის კედელი არ მოინელოს.",
+              quiz: [
+                {
+                  q: "1. რომელი მჟავა შედის კუჭის წვენის შემადგენლობაში?",
+                  options: ["მარილმჟავა", "გოგირდმჟავა", "ნახშირმჟავა"],
+                  correct: 0,
+                  exp: "მარილმჟავა ქმნის მჟავე გარემოს ფერმენტ პეფსინის გასააქტიურებლად."
+                },
+                {
+                  q: "2. ძირითადად რომელი საკვები ნივთიერებების დაშლა იწყება კუჭში?",
+                  options: ["ცილების", "მხოლოდ მინერალური მარილების", "ვიტამინების"],
+                  correct: 0,
+                  exp: "კუჭის ფერმენტი პეფსინი შლის ცილებს."
+                },
+                {
+                  q: "3. რა იცავს კუჭის კედელს თვითმონელებისგან?",
+                  options: ["სქელი ლორწოვანი გარსი", "ხრტილოვანი ფირფიტები", "კანის ეპიდერმისი"],
+                  correct: 0,
+                  exp: "ლორწოვანი შრე ქმნის ბარიერს მარილმჟავასა და კუჭის კედელს შორის."
+                }
+              ]
+            },
+            {
+              id: "liver",
+              renderKey: "organ_liver",
+              name: "ღვიძლი",
+              description: "ღვიძლი ადამიანის ორგანიზმის ყველაზე დიდი ჯირკვალია (წონით დაახლოებით 1.5 კგ), რომელიც მდებარეობს მუცლის ღრუს მარჯვენა ზედა ნაწილში.",
+              functions: [
+                "გამოიმუშავებს ნაღველს, რომელიც შლის ცხიმებს წვრილ წვეთებად.",
+                "ანეიტრალებს სისხლში მოხვედრილ მავნე და ტოქსიკურ ნივთიერებებს.",
+                "იმარაგებს გლუკოზას გლიკოგენის სახით და არეგულირებს სისხლში შაქრის დონეს."
+              ],
+              fact: "ღვიძლს აქვს რეგენერაციის (თვითაღდგენის) საოცარი უნარი — დაზიანების შემთხვევაში მას შეუძლია პირვანდელი ზომის აღდგენა.",
+              quiz: [
+                {
+                  q: "1. რომელი ნივთიერების დაშლას უწყობს ხელს ღვიძლის მიერ გამომუშავებული ნაღველი?",
+                  options: ["ცხიმების", "წყლის", "ჟანგბადის"],
+                  correct: 0,
+                  exp: "ნაღველი ახდენს ცხიმების ემულგირებას, რაც აადვილებს მათ ფერმენტულ დაშლას."
+                },
+                {
+                  q: "2. რა სახით ინახავს ღვიძლი გლუკოზის მარაგს?",
+                  options: ["გლიკოგენის სახით", "სახამებლის სახით", "მარილმჟავას სახით"],
+                  correct: 0,
+                  exp: "საჭიროების შემთხვევაში გლიკოგენი ისევ გლუკოზად გარდაიქმნება და სისხლში გადადის."
+                },
+                {
+                  q: "3. რა მნიშვნელოვან დამცველობით ფუნქციას ასრულებს ღვიძლი?",
+                  options: ["ანეიტრალებს ტოქსინებსა და მავნე ნივთიერებებს", "წარმოქმნის ნერვულ იმპულსებს", "ატუმბავს სისხლს აორტაში"],
+                  correct: 0,
+                  exp: "ღვიძლი ორგანიზმის მთავარი ბიოქიმიური ფილტრია."
+                }
+              ]
+            },
+            {
+              id: "intestines",
+              renderKey: "organ_intestines",
+              name: "ნაწლავები",
+              description: "ნაწლავები იყოფა წვრილ (დაახლ. 6 მ) და მსხვილ (დაახლ. 1.5 მ) ნაწლავებად. აქ სრულდება საკვების მონელება და ხდება ნივთიერებების შეწოვა.",
+              functions: [
+                "წვრილი ნაწლავის ხაოები შეიწოვენ დაშლილ ცილებს, ცხიმებსა და ნახშირწყლებს სისხლში.",
+                "მსხვილი ნაწლავი იწოვს წყალსა და მინერალურ მარილებს.",
+                "მსხვილ ნაწლავში მცხოვრები სასარგებლო ბაქტერიები გამოიმუშავებენ ვიტამინებს (K, B ჯგუფი)."
+              ],
+              fact: "წვრილი ნაწლავის შიდა ზედაპირი დაფარულია მილიონობით ნაწლავის ხაოთი, რაც შეწოვის ზედაპირს ასობით კვადრატულ მეტრამდე ზრდის.",
+              quiz: [
+                {
+                  q: "1. ნაწლავის რომელ ნაწილში ხდება საკვები ნივთიერებების ძირითადი შეწოვა სისხლში?",
+                  options: ["წვრილ ნაწლავში", "მსხვილ ნაწლავში", "საყლაპავში"],
+                  correct: 0,
+                  exp: "წვრილი ნაწლავის ხაოები სპეციალიზებულია საკვები ნივთიერებების შესაწოვად."
+                },
+                {
+                  q: "2. ძირითადად რა შეიწოვება მსხვილ ნაწლავში?",
+                  options: ["წყალი და მინერალური მარილები", "მხოლოდ ცილები", "ჟანგბადი"],
+                  correct: 0,
+                  exp: "მსხვილი ნაწლავი იბრუნებს წყალს ორგანიზმში."
+                },
+                {
+                  q: "3. რა სარგებლობა მოაქვს მსხვილი ნაწლავის სასარგებლო მიკროფლორას (ბაქტერიებს)?",
+                  options: ["წარმოქმნიან ზოგიერთ ვიტამინს და იცავენ მავნე მიკრობებისგან", "შლიან ძვლებს", "აწარმოებენ ნაღველს"],
+                  correct: 0,
+                  exp: "ნაწლავის მიკროფლორა მონაწილეობს ვიტამინების სინთეზსა და იმუნიტეტის გაძლიერებაში."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "musculoskeletal",
+          title: "საყრდენ-მამოძრავებელი სისტემა",
+          shortDesc: "ჩონჩხის ძვლები, სახსრები და კუნთები, რომლებიც უზრუნველყოფენ სხეულის საყრდენს, მოძრაობას და შინაგანი ორგანოების დაცვას.",
+          iconBg: "#fef9c3",
+          svgIcon: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ca8a04" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/></svg>`,
+          overview: {
+            renderKey: "musculoskeletal_system",
+            name: "მთლიანი სისტემა",
+            description: "საყრდენ-მამოძრავებელი სისტემა შედგება ჩონჩხისა (პასიური ნაწილი) და ჩონჩხის კუნთებისგან (აქტიური ნაწილი). იგი ადამიანს აძლევს ფორმას და გადაადგილების უნარს.",
+            functions: [
+              "საყრდენი — ქმნის სხეულის მყარ კარკასს.",
+              "მამოძრავებელი — კუნთების შეკუმშვით ამოძრავებს ძვლებს სახსრებში.",
+              "დამცველობითი — იცავს ტვინს, გულს, ფილტვებსა და ზურგის ტვინს."
+            ],
+            fact: "ზრდასრული ადამიანის ჩონჩხი 206 ძვლისგან შედგება, ხოლო სხეულში 600-ზე მეტი კუნთია.",
+            quiz: [
+              {
+                q: "1. რამდენი ძვლისგან შედგება ზრდასრული ადამიანის ჩონჩხი?",
+                options: ["დაახლოებით 206 ძვლისგან", "50 ძვლისგან", "1000 ძვლისგან"],
+                correct: 0,
+                exp: "ახალშობილს დაახლოებით 270 ძვალი აქვს, რომელთა ნაწილი ზრდასთან ერთად ერთდება და 206 ძვალს ქმნის."
+              },
+              {
+                q: "2. რომელი ნაწილია საყრდენ-მამოძრავებელი სისტემის აქტიური კომპონენტი?",
+                options: ["ჩონჩხის კუნთები", "ხერხემლის მალები", "სახსრის ხრტილი"],
+                correct: 0,
+                exp: "კუნთები იკუმშება ნერვული იმპულსების გავლენით და მოძრაობაში მოჰყავს ძვლები."
+              },
+              {
+                q: "3. რით უკავშირდება კუნთი ძვალს?",
+                options: ["მყესით", "ნერვით", "კაპილარით"],
+                correct: 0,
+                exp: "მყესი მკვრივი შემაერთებელი ქსოვილია, რომელიც კუნთს ძვალზე ამაგრებს."
+              }
+            ]
+          },
+          organs: [
+            {
+              id: "skull",
+              renderKey: "organ_skull",
+              name: "თავის ქალა",
+              description: "თავის ქალა შედგება ტვინისა და სახის განყოფილებებისგან. მისი ძვლები (ქვედა ყბის გარდა) უძრავად, ნაკერებით არის შეერთებული.",
+              functions: [
+                "საიმედოდ იცავს თავის ტვინს მექანიკური დაზიანებისგან.",
+                "ქმნის საყრდენს მხედველობის, სმენისა და ყნოსვის ორგანოებისთვის.",
+                "ქვედა ყბის მოძრაობით უზრუნველყოფს საკვების ღეჭვასა და მეტყველებას."
+              ],
+              fact: "ქვედა ყბის ძვალი თავის ქალას ერთადერთი მოძრავი ძვალია.",
+              quiz: [
+                {
+                  q: "1. რომელია თავის ქალას ერთადერთი მოძრავი ძვალი?",
+                  options: ["ქვედა ყბის ძვალი", "შუბლის ძვალი", "კეფის ძვალი"],
+                  correct: 0,
+                  exp: "ქვედა ყბა საფეთქელ-ქვედა ყბის სახსრით უკავშირდება ქალას და მოძრაობს ღეჭვისას."
+                },
+                {
+                  q: "2. როგორ არის შეერთებული თავის ქალას ტვინის განყოფილების ძვლები?",
+                  options: ["უძრავად, ნაკერებით", "მოძრავი სახსრებით", "კუნთოვანი ბოჭკოებით"],
+                  correct: 0,
+                  exp: "უძრავი შეერთება მაქსიმალურ სიმტკიცეს ანიჭებს თავის ქალას."
+                },
+                {
+                  q: "3. რა არის თავის ქალას მთავარი ფუნქცია?",
+                  options: ["თავის ტვინისა და შეგრძნების ორგანოების დაცვა", "სისხლის გადატუმბვა", "ჰაერის ფილტრაცია"],
+                  correct: 0,
+                  exp: "თავის ქალა ქმნის მყარ ძვლოვან კოლოფს თავის ტვინის გარშემო."
+                }
+              ]
+            },
+            {
+              id: "spine",
+              renderKey: "organ_spine",
+              name: "ხერხემალი",
+              description: "ხერხემალი სხეულის მთავარი ღერძია, რომელიც შედგება 33–34 მალისგან. მას აქვს ოთხი ფიზიოლოგიური ნადრეკი (S-ისებრი ფორმა).",
+              functions: [
+                "ქმნის სხეულის მთავარ საყრდენს და აკავებს თავსა და ტანს.",
+                "ხერხემლის არხში იცავს ზურგის ტვინს.",
+                "S-ისებრი ნადრეკები და მალთაშუა დისკები ამცირებენ რყევას სიარულისა და ხტომის დროს."
+              ],
+              fact: "მალთაშუა ხრტილოვანი დისკების შეკუმშვის გამო ადამიანი საღამოს დაახლოებით 1–1.5 სანტიმეტრით დაბალია, ვიდრე დილით.",
+              quiz: [
+                {
+                  q: "1. რამდენი მალისგან შედგება ადამიანის ხერხემალი?",
+                  options: ["33–34 მალისგან", "10 მალისგან", "100 მალისგან"],
+                  correct: 0,
+                  exp: "ხერხემალი შედგება კისრის, გულმკერდის, წელის, გავისა და კუდუსუნის მალებისგან."
+                },
+                {
+                  q: "2. რა მნიშვნელობა აქვს ხერხემლის S-ისებრ ნადრეკებს?",
+                  options: ["ამცირებენ ბიძგებსა და რყევას მოძრაობისას (ამორტიზაცია)", "ხელს უშლიან სუნთქვას", "მხოლოდ ალამაზებენ ჩონჩხს"],
+                  correct: 0,
+                  exp: "ფიზიოლოგიური ნადრეკები ზამბარასავით არბილებენ დატვირთვას სიარულისას."
+                },
+                {
+                  q: "3. რომელი სასიცოცხლო ორგანო გადის ხერხემლის არხში?",
+                  options: ["ზურგის ტვინი", "საყლაპავი მილი", "აორტა"],
+                  correct: 0,
+                  exp: "მალების ხვრელები ქმნიან ერთიან არხს, სადაც ზურგის ტვინია მოთავსებული."
+                }
+              ]
+            },
+            {
+              id: "ribcage",
+              renderKey: "organ_ribcage",
+              name: "გულმკერდის ყაფაზი",
+              description: "გულმკერდის ყაფაზს ქმნის გულმკერდის 12 მალა, 12 წყვილი ნეკნი და მკერდის ძვალი.",
+              functions: [
+                "იცავს გულს, ფილტვებსა და მსხვილ სისხლძარღვებს დაზიანებისგან.",
+                "ნეკნთაშუა კუნთების დახმარებით ფართოვდება და ვიწროვდება სუნთქვისას.",
+                "წარმოადგენს საყრდენს ზედა კიდურების სარტყლისთვის."
+              ],
+              fact: "ნეკნები მკერდის ძვალს ელასტიკური ხრტილებით უკავშირდება, რაც გულმკერდის ყაფაზს სუნთქვისას მოძრაობის საშუალებას აძლევს.",
+              quiz: [
+                {
+                  q: "1. რამდენი წყვილი ნეკნი აქვს ადამიანს?",
+                  options: ["12 წყვილი", "6 წყვილი", "24 წყვილი"],
+                  correct: 0,
+                  exp: "ადამიანს აქვს 12 წყვილი ნეკნი (სულ 24 ნეკნი)."
+                },
+                {
+                  q: "2. რომელ ძვალს უერთდება ნეკნების წინა ბოლოები?",
+                  options: ["მკერდის ძვალს", "თავის ქალას", "ბარძაყის ძვალს"],
+                  correct: 0,
+                  exp: "ზედა 10 წყვილი ნეკნი ხრტილებით უკავშირდება მკერდის ძვალს."
+                },
+                {
+                  q: "3. რომელ მნიშვნელოვან ორგანოებს იცავს გულმკერდის ყაფაზი?",
+                  options: ["გულსა და ფილტვებს", "კუჭსა და ნაწლავებს", "თავის ტვინს"],
+                  correct: 0,
+                  exp: "გულმკერდის ყაფაზი ქმნის დამცავ კარკასს გულისა და ფილტვების გარშემო."
+                }
+              ]
+            },
+            {
+              id: "muscles",
+              renderKey: "organ_muscles",
+              name: "ჩონჩხის კუნთები",
+              description: "ჩონჩხის (განივზოლიანი) კუნთები შედგება კუნთოვანი ბოჭკოებისგან, რომლებსაც აქვთ შეკუმშვისა და მოდუნების უნარი ნერვული იმპულსების საპასუხოდ.",
+              functions: [
+                "შეკუმშვისას ამოკლებენ სიგრძეს და ამოძრავებენ ძვლებს სახსრებში.",
+                "ინარჩუნებენ სხეულის ვერტიკალურ მდგომარეობასა და ტონუსს.",
+                "მუშაობისას გამოყოფენ სითბოს და მონაწილეობენ თერმორეგულაციაში."
+              ],
+              fact: "კუნთები წყვილებად (ანტაგონისტებად) მუშაობენ — მაგალითად, ხელის მოხრისას ბიცეფსი იკუმშება, ხოლო ტრიცეფსი დუნდება.",
+              quiz: [
+                {
+                  q: "1. როგორ მუშაობენ მომხრელი და გამშლელი კუნთები (მაგ. ბიცეფსი და ტრიცეფსი)?",
+                  options: ["ურთიერთსაპირისპიროდ (ერთი იკუმშება, მეორე დუნდება)", "ორივე ყოველთვის ერთდროულად იკუმშება", "საერთოდ არ იკუმშებიან"],
+                  correct: 0,
+                  exp: "ასეთ კუნთებს ანტაგონისტები ეწოდებათ — ერთი ხრის სახსარს, მეორე კი შლის."
+                },
+                {
+                  q: "2. რა ტიპის კუნთოვანი ქსოვილისგან შედგება ჩონჩხის კუნთები?",
+                  options: ["განივზოლიანი კუნთოვანი ქსოვილისგან", "გლუვი კუნთოვანი ქსოვილისგან", "ძვლოვანი ქსოვილისგან"],
+                  correct: 0,
+                  exp: "განივზოლიანი ჩონჩხის კუნთები ემორჩილება ადამიანის ნებას."
+                },
+                {
+                  q: "3. რა გამოიყოფა კუნთების ინტენსიური მუშაობის დროს?",
+                  options: ["სითბო", "ჟანგბადი", "მარილმჟავა"],
+                  correct: 0,
+                  exp: "კუნთოვანი მუშაობა სხეულის სითბოს წარმოქმნის ერთ-ერთი მთავარი წყაროა."
+                }
+              ]
+            }
+          ]
+        }
+      ];
+
+      /* ======================================================================
+         2. აპლიკაციის მდგომარეობა (State) და ნავიგაცია
+         ====================================================================== */
+      let currentView = "welcome";
+      let activeSystem = null;
+      let activeEntity = null;
+      let quizAnswers = {};
+      let showLabels = true;
+
+      const views = {
+        welcome: document.getElementById("welcomeView"),
+        catalog: document.getElementById("catalogView"),
+        simulation: document.getElementById("simulationView")
+      };
+
+      const breadcrumbsNav = document.getElementById("breadcrumbsNav");
+      const globalBackBtn = document.getElementById("globalBackBtn");
+
+      function navigateTo(viewName, systemObj = null) {
+        currentView = viewName;
+        if (systemObj) {
+          activeSystem = systemObj;
+          activeEntity = systemObj.overview;
+        }
+
+        Object.keys(views).forEach(k => {
+          views[k].classList.toggle("active", k === viewName);
+        });
+
+        updateHeaderNav();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        if (viewName === "simulation" && activeSystem) {
+          renderOrganPills();
+          selectEntity(activeSystem.overview);
+          resizeCanvas();
+          resetCamera();
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      }
+
+      function updateHeaderNav() {
+        if (currentView === "welcome") {
+          breadcrumbsNav.innerHTML = `<span class="crumb-active">მთავარი</span>`;
+          globalBackBtn.style.display = "none";
+        } else if (currentView === "catalog") {
+          breadcrumbsNav.innerHTML = `
+            <button type="button" data-go="welcome">მთავარი</button>
+            <span>/</span>
+            <span class="crumb-active">ორგანოთა სისტემები</span>
+          `;
+          globalBackBtn.style.display = "inline-flex";
+        } else if (currentView === "simulation" && activeSystem) {
+          breadcrumbsNav.innerHTML = `
+            <button type="button" data-go="welcome">მთავარი</button>
+            <span>/</span>
+            <button type="button" data-go="catalog">სისტემები</button>
+            <span>/</span>
+            <span class="crumb-active">${activeSystem.title}</span>
+          `;
+          globalBackBtn.style.display = "inline-flex";
+        }
+      }
+
+      breadcrumbsNav.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-go]");
+        if (btn) navigateTo(btn.getAttribute("data-go"));
+      });
+
+      document.getElementById("homeLogoBtn").addEventListener("click", () => navigateTo("welcome"));
+      document.getElementById("startBtn").addEventListener("click", () => navigateTo("catalog"));
+      document.getElementById("catalogBackBtn").addEventListener("click", () => navigateTo("welcome"));
+      document.getElementById("backToCatalogBtn").addEventListener("click", () => navigateTo("catalog"));
+
+      globalBackBtn.addEventListener("click", () => {
+        if (currentView === "simulation") navigateTo("catalog");
+        else if (currentView === "catalog") navigateTo("welcome");
+      });
+
+      /* ======================================================================
+         3. კატალოგის ბარათების გენერაცია
+         ====================================================================== */
+      function buildCatalog() {
+        const grid = document.getElementById("catalogGrid");
+        grid.innerHTML = "";
+
+        ATLAS_DATA.forEach(sys => {
+          const card = document.createElement("article");
+          card.className = "sys-card";
+          card.innerHTML = `
+            <div>
+              <div class="sys-card-head">
+                <div class="sys-icon-wrap" style="background: ${sys.iconBg};">${sys.svgIcon}</div>
+                <div>
+                  <h3>${sys.title}</h3>
+                  <span class="sys-count-badge">${sys.organs.length} ძირითადი ორგანო • 3D</span>
+                </div>
+              </div>
+              <p>${sys.shortDesc}</p>
+            </div>
+            <button type="button" class="sys-card-btn">შესწავლა 3D-ში →</button>
+          `;
+
+          card.addEventListener("click", () => navigateTo("simulation", sys));
+          grid.appendChild(card);
+        });
+      }
+
+      /* ======================================================================
+         4. ძირითადი ორგანოების არჩევა, ინფორმაციისა და 3-კითხვიანი ტესტის განახლება
+         ====================================================================== */
+      function renderOrganPills() {
+        const container = document.getElementById("organPillsContainer");
+        container.innerHTML = "";
+
+        document.getElementById("simSystemSubtitle").textContent = "ორგანოთა სისტემა";
+        document.getElementById("simHeaderTitle").textContent = activeSystem.title;
+
+        const allItems = [activeSystem.overview, ...activeSystem.organs];
+
+        allItems.forEach((item, idx) => {
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.className = "organ-pill" + (item.renderKey === activeEntity.renderKey ? " active" : "");
+          pill.innerHTML = `
+            <span class="pill-dot"></span>
+            <span>${idx === 0 ? "🌐 მთლიანი სისტემა" : item.name}</span>
+          `;
+
+          pill.addEventListener("click", () => {
+            selectEntity(item);
+            container.querySelectorAll(".organ-pill").forEach(p => p.classList.remove("active"));
+            pill.classList.add("active");
+          });
+
+          container.appendChild(pill);
+        });
+      }
+
+      function selectEntity(entity) {
+        activeEntity = entity;
+        const isOverview = entity.renderKey === activeSystem.overview.renderKey;
+
+        document.getElementById("canvasModelName").textContent = isOverview
+          ? `${activeSystem.title} (სრული 3D ხედი)`
+          : `${entity.name} — ანატომიური 3D მოდელი`;
+
+        document.getElementById("entityTypeBadge").textContent = isOverview
+          ? "სისტემის მიმოხილვა"
+          : `ძირითადი ორგანო • ${activeSystem.title}`;
+
+        document.getElementById("activeEntityTitle").textContent = isOverview
+          ? activeSystem.title
+          : entity.name;
+
+        document.getElementById("activeEntityDesc").textContent = entity.description;
+
+        const funcUl = document.getElementById("activeFunctionsList");
+        funcUl.innerHTML = entity.functions.map(f => `<li>${f}</li>`).join("");
+
+        document.getElementById("activeFactText").textContent = entity.fact;
+
+        renderQuiz(entity);
+      }
+
+      function renderQuiz(entity) {
+        quizAnswers = {};
+        const quizTitle = document.getElementById("quizHeading");
+        const scoreBadge = document.getElementById("quizScoreBadge");
+        const container = document.getElementById("quizQuestionsContainer");
+
+        quizTitle.textContent = `📝 თვითშემოწმება: ${entity.name} (3 კითხვა)`;
+        scoreBadge.textContent = `შედეგი: 0 / ${entity.quiz.length}`;
+        container.innerHTML = "";
+
+        entity.quiz.forEach((qObj, qIdx) => {
+          const itemDiv = document.createElement("div");
+          itemDiv.className = "quiz-item";
+
+          const qText = document.createElement("div");
+          qText.className = "quiz-q-text";
+          qText.textContent = qObj.q;
+          itemDiv.appendChild(qText);
+
+          const optsDiv = document.createElement("div");
+          optsDiv.className = "quiz-opts";
+
+          const expDiv = document.createElement("div");
+          expDiv.className = "q-explanation";
+
+          qObj.options.forEach((optLabel, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "q-opt-btn";
+            btn.textContent = optLabel;
+
+            btn.addEventListener("click", () => {
+              if (quizAnswers[qIdx] !== undefined) return;
+              quizAnswers[qIdx] = optIdx;
+
+              const allOptBtns = optsDiv.querySelectorAll(".q-opt-btn");
+              allOptBtns.forEach((b, i) => {
+                b.disabled = true;
+                if (i === qObj.correct) b.classList.add("is-correct");
+              });
+
+              if (optIdx === qObj.correct) {
+                expDiv.style.color = "#059669";
+                expDiv.textContent = "✓ სწორია! " + qObj.exp;
+              } else {
+                btn.classList.add("is-wrong");
+                expDiv.style.color = "#dc2626";
+                expDiv.textContent = "✕ არასწორია. " + qObj.exp;
+              }
+              expDiv.classList.add("visible");
+
+              let correctCount = 0;
+              Object.keys(quizAnswers).forEach(k => {
+                const idx = Number(k);
+                if (quizAnswers[idx] === entity.quiz[idx].correct) {
+                  correctCount++;
+                }
+              });
+              scoreBadge.textContent = `შედეგი: ${correctCount} / ${entity.quiz.length}`;
+            });
+
+            optsDiv.appendChild(btn);
+          });
+
+          itemDiv.appendChild(optsDiv);
+          itemDiv.appendChild(expDiv);
+          container.appendChild(itemDiv);
+        });
+      }
+
+      document.getElementById("resetQuizBtn").addEventListener("click", () => {
+        if (activeEntity) renderQuiz(activeEntity);
+      });
+
+      /* ======================================================================
+         5. რეალისტური 3D ანატომიური გრაფიკის ძრავა (3D Polygon Meshes + Phong განათება)
+            წერტილების ნაცვლად აგებს გლუვ, მოცულობით 3D ზედაპირებს, ჩრდილებსა და
+            ანატომიურ სტრუქტურებს Painter's Algorithm-ით (Z-სორტირებით).
+         ====================================================================== */
+      const canvas = document.getElementById("atlasCanvas");
+      const ctx = canvas.getContext("2d");
+      const stage = document.getElementById("viewportStage");
+
+      let rotX = 0.22;
+      let rotY = -0.32;
+      let zoom = 1.0;
+      let autoRotate = true;
+      let dragging = false;
+      let prevX = 0;
+      let prevY = 0;
+      let rafId = null;
+      let time = 0;
+
+      // სინათლის ვექტორები რეალისტური 3D დაჩრდილვისა და ბლიკებისთვის
+      const LIGHT_KEY = normalize([0.45, -0.65, 0.61]);
+      const LIGHT_RIM = normalize([-0.55, 0.35, -0.75]);
+
+      function normalize(v) {
+        const len = Math.hypot(v[0], v[1], v[2]) || 1;
+        return [v[0] / len, v[1] / len, v[2] / len];
+      }
+
+      function dot(a, b) {
+        return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      }
+
+      function cross(a, b) {
+        return [
+          a[1] * b[2] - a[2] * b[1],
+          a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0]
+        ];
+      }
+
+      function sub(a, b) {
+        return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      }
+
+      function resizeCanvas() {
+        const rect = stage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", () => {
+        if (currentView === "simulation") resizeCanvas();
+      });
+
+      function resetCamera() {
+        rotX = 0.22;
+        rotY = -0.32;
+        zoom = 1.0;
+      }
+
+      // Mouse & Touch 360° ბრუნვის მართვა
+      stage.addEventListener("mousedown", (e) => {
+        dragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!dragging) return;
+        rotY += (e.clientX - prevX) * 0.0085;
+        rotX += (e.clientY - prevY) * 0.0085;
+        rotX = Math.max(-Math.PI / 2.05, Math.min(Math.PI / 2.05, rotX));
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+
+      window.addEventListener("mouseup", () => { dragging = false; });
+
+      stage.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) {
+          dragging = true;
+          prevX = e.touches[0].clientX;
+          prevY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      stage.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 1 && dragging) {
+          e.preventDefault();
+          rotY += (e.touches[0].clientX - prevX) * 0.009;
+          rotX += (e.touches[0].clientY - prevY) * 0.009;
+          rotX = Math.max(-Math.PI / 2.05, Math.min(Math.PI / 2.05, rotX));
+          prevX = e.touches[0].clientX;
+          prevY = e.touches[0].clientY;
+        }
+      }, { passive: false });
+
+      stage.addEventListener("touchend", () => { dragging = false; });
+
+      stage.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        zoom = Math.max(0.55, Math.min(2.15, zoom + (e.deltaY > 0 ? -0.1 : 0.1)));
+      }, { passive: false });
+
+      const autoRotateBtn = document.getElementById("autoRotateBtn");
+      autoRotateBtn.addEventListener("click", () => {
+        autoRotate = !autoRotate;
+        autoRotateBtn.classList.toggle("active", autoRotate);
+        autoRotateBtn.textContent = autoRotate ? "⏸ ავტო-ბრუნვა: ჩართულია" : "▶ ავტო-ბრუნვა: გამორთულია";
+      });
+
+      const labelsToggleBtn = document.getElementById("labelsToggleBtn");
+      labelsToggleBtn.addEventListener("click", () => {
+        showLabels = !showLabels;
+        labelsToggleBtn.classList.toggle("active", showLabels);
+        labelsToggleBtn.textContent = showLabels ? "🏷 წარწერები: ჩართულია" : "🏷 წარწერები: გამორთულია";
+      });
+
+      document.getElementById("zoomInBtn").addEventListener("click", () => {
+        zoom = Math.min(2.15, zoom + 0.18);
+      });
+      document.getElementById("zoomOutBtn").addEventListener("click", () => {
+        zoom = Math.max(0.55, zoom - 0.18);
+      });
+      document.getElementById("resetCamBtn").addEventListener("click", resetCamera);
+
+      // 3D -> კამერის სივრცე და ეკრანზე პროექცია
+      function transform3D(x, y, z) {
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        const x1 = x * cosY - z * sinY;
+        const z1 = z * cosY + x * sinY;
+
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+        const y2 = y * cosX - z1 * sinX;
+        const z2 = z1 * cosX + y * sinX;
+
+        return [x1, y2, z2];
+      }
+
+      function project3D(v3, w, h) {
+        const fov = 460;
+        const dist = 375;
+        const denom = Math.max(80, fov + v3[2] + dist);
+        const s = (fov / denom) * zoom * (Math.min(w, h) / 365);
+        return {
+          x: w / 2 + v3[0] * s,
+          y: h / 2 + v3[1] * s,
+          z: v3[2],
+          s: s,
+          v3: v3
+        };
+      }
+
+      function proj(x, y, z, w, h) {
+        return project3D(transform3D(x, y, z), w, h);
+      }
+
+      // ფერის დათვლა Phong განათების მოდელით (Ambient + Diffuse + Specular + Rim Light)
+      function shadeColor(rgb, normal, specPower = 18, specStrength = 0.35, alpha = 1) {
+        const diff = Math.max(0, dot(normal, LIGHT_KEY));
+        const rim = Math.max(0, dot(normal, LIGHT_RIM)) * 0.28;
+        // Half-vector ბლიკისთვის (Specular highlight)
+        const halfVec = normalize([LIGHT_KEY[0], LIGHT_KEY[1], LIGHT_KEY[2] + 1]);
+        const spec = Math.pow(Math.max(0, dot(normal, halfVec)), specPower) * specStrength;
+
+        const intensity = 0.26 + diff * 0.72 + rim;
+        const r = Math.min(255, Math.round(rgb[0] * intensity + 255 * spec));
+        const g = Math.min(255, Math.round(rgb[1] * intensity + 255 * spec));
+        const b = Math.min(255, Math.round(rgb[2] * intensity + 255 * spec));
+
+        return alpha < 1 ? `rgba(${r},${g},${b},${alpha})` : `rgb(${r},${g},${b})`;
+      }
+
+      /* ======================================================================
+         6. მოცულობითი 3D ბადეების (Mesh) გენერატორები
+            - pushLoftMesh: ქმნის გლუვ მილებს, სისხლძარღვებს, კუჭს, ნაწლავებს, კუნთებს
+            - pushEllipsoidMesh: ქმნის გლუვ ორგანულ ფორმებს (გული, ფილტვები, ტვინი, ღვიძლი, ქალა)
+         ====================================================================== */
+      function pushQuad(list, p0, p1, p2, p3, rgb, opts = {}) {
+        const e1 = sub(p1.v3, p0.v3);
+        const e2 = sub(p2.v3, p0.v3);
+        let n = cross(e1, e2);
+        const len = Math.hypot(n[0], n[1], n[2]);
+        if (len < 1e-5) return;
+        n = [n[0] / len, n[1] / len, n[2] / len];
+
+        // Backface culling (თუ გამჭვირვალე არ არის, უკანა წახნაგებს არ ვხატავთ)
+        if (!opts.doubleSided && n[2] > 0.12) return;
+        if (n[2] > 0) n = [-n[0], -n[1], -n[2]];
+
+        const fill = shadeColor(rgb, n, opts.specPower || 20, opts.specStrength || 0.32, opts.alpha || 1);
+        const avgZ = (p0.z + p1.z + p2.z + p3.z) * 0.25 + (opts.zBias || 0);
+
+        list.push({
+          z: avgZ,
+          fn: () => {
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.lineTo(p3.x, p3.y);
+            ctx.closePath();
+            ctx.fillStyle = fill;
+            ctx.fill();
+            // მიკრო-კონტური პოლიგონებს შორის ნაპრალების მოსაშორებლად
+            ctx.strokeStyle = fill;
+            ctx.lineWidth = 0.65;
+            ctx.stroke();
+          }
+        });
+      }
+
+      // 3D გლუვი მილისებრი სტრუქტურა ცვლადი რადიუსით (Lofted Tube Mesh)
+      function pushTubeMesh(list, w, h, points, radialSegs, rgb, opts = {}) {
+        if (points.length < 2) return;
+        const rings = [];
+
+        for (let i = 0; i < points.length; i++) {
+          const cur = points[i];
+          const prev = points[Math.max(0, i - 1)];
+          const next = points[Math.min(points.length - 1, i + 1)];
+          const tang = normalize([next.x - prev.x, next.y - prev.y, next.z - prev.z]);
+
+          let up = Math.abs(tang[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+          const binorm = normalize(cross(tang, up));
+          const norm = normalize(cross(binorm, tang));
+
+          const ring = [];
+          const rx = cur.rx !== undefined ? cur.rx : cur.r;
+          const rz = cur.rz !== undefined ? cur.rz : cur.r;
+
+          for (let j = 0; j < radialSegs; j++) {
+            const ang = (j / radialSegs) * Math.PI * 2;
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const vx = cur.x + (norm[0] * ca * rx + binorm[0] * sa * rz);
+            const vy = cur.y + (norm[1] * ca * rx + binorm[1] * sa * rz);
+            const vz = cur.z + (norm[2] * ca * rx + binorm[2] * sa * rz);
+            ring.push(proj(vx, vy, vz, w, h));
+          }
+          rings.push({ ring, rgb: cur.rgb || rgb });
+        }
+
+        for (let i = 0; i < rings.length - 1; i++) {
+          const rA = rings[i].ring;
+          const rB = rings[i + 1].ring;
+          const col = rings[i].rgb;
+          for (let j = 0; j < radialSegs; j++) {
+            const jn = (j + 1) % radialSegs;
+            pushQuad(list, rA[j], rA[jn], rB[jn], rB[j], col, opts);
+          }
+        }
+
+        // ბოლოების დახურვა (Caps)
+        if (opts.capStart !== false && rings.length > 0) {
+          const cStart = proj(points[0].x, points[0].y, points[0].z, w, h);
+          const r0 = rings[0].ring;
+          for (let j = 0; j < radialSegs; j++) {
+            const jn = (j + 1) % radialSegs;
+            pushQuad(list, cStart, r0[jn], r0[j], cStart, rings[0].rgb, opts);
+          }
+        }
+        if (opts.capEnd !== false && rings.length > 0) {
+          const lastIdx = points.length - 1;
+          const cEnd = proj(points[lastIdx].x, points[lastIdx].y, points[lastIdx].z, w, h);
+          const rL = rings[lastIdx].ring;
+          for (let j = 0; j < radialSegs; j++) {
+            const jn = (j + 1) % radialSegs;
+            pushQuad(list, cEnd, rL[j], rL[jn], cEnd, rings[lastIdx].rgb, opts);
+          }
+        }
+      }
+
+      // 3D პარამეტრული ზედაპირი (ორგანული სხეულები: გული, ტვინი, ფილტვები, ღვიძლი, ქალა)
+      function pushParametricSurface(list, w, h, uSteps, vSteps, evalFn, colorFn, opts = {}) {
+        const grid = [];
+        for (let i = 0; i <= uSteps; i++) {
+          const u = i / uSteps;
+          const row = [];
+          for (let j = 0; j <= vSteps; j++) {
+            const v = j / vSteps;
+            const pt3 = evalFn(u, v);
+            row.push(proj(pt3[0], pt3[1], pt3[2], w, h));
+          }
+          grid.push(row);
+        }
+
+        for (let i = 0; i < uSteps; i++) {
+          for (let j = 0; j < vSteps; j++) {
+            const rgb = colorFn(i / uSteps, j / vSteps);
+            pushQuad(list, grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j], rgb, opts);
+          }
+        }
+      }
+
+      // პატარა მოცულობითი 3D სფერო (მაგ. სისხლის წითელი უჯრედები, ნეირონის იმპულსები)
+      function pushGlossySphere(list, w, h, x, y, z, r, rgb, glow = false) {
+        const p = proj(x, y, z, w, h);
+        const rad = Math.max(2, r * p.s);
+        list.push({
+          z: p.z,
+          fn: () => {
+            if (glow) {
+              const gg = ctx.createRadialGradient(p.x, p.y, rad * 0.2, p.x, p.y, rad * 2.4);
+              gg.addColorStop(0, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.65)`);
+              gg.addColorStop(1, "rgba(0,0,0,0)");
+              ctx.fillStyle = gg;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, rad * 2.4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            const grad = ctx.createRadialGradient(
+              p.x - rad * 0.32, p.y - rad * 0.35, rad * 0.1,
+              p.x, p.y, rad
+            );
+            grad.addColorStop(0, `rgb(${Math.min(255, rgb[0] + 95)},${Math.min(255, rgb[1] + 95)},${Math.min(255, rgb[2] + 95)})`);
+            grad.addColorStop(0.55, `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`);
+            grad.addColorStop(1, `rgb(${Math.round(rgb[0] * 0.35)},${Math.round(rgb[1] * 0.35)},${Math.round(rgb[2] * 0.35)})`);
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      }
+
+      function drawGrid(w, h) {
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.1)";
+        const size = 145, step = 36, yFloor = 142;
+        for (let i = -size; i <= size; i += step) {
+          const a = proj(i, yFloor, -size, w, h);
+          const b = proj(i, yFloor, size, w, h);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+
+          const c = proj(-size, yFloor, i, w, h);
+          const d = proj(size, yFloor, i, w, h);
+          ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+        }
+      }
+
+      function drawTag(pt, label) {
+        if (!showLabels || pt.z > 135) return;
+        ctx.font = "700 11.5px 'DejaVu Sans', sans-serif";
+        const tw = ctx.measureText(label).width;
+        const bx = pt.x + 12, by = pt.y - 12;
+
+        // მაჩვენებელი ხაზი
+        ctx.strokeStyle = "rgba(125, 211, 252, 0.75)";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y);
+        ctx.lineTo(bx, by + 11);
+        ctx.stroke();
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(8, 18, 34, 0.9)";
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw + 14, 22, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#f0f9ff";
+        ctx.fillText(label, bx + 7, by + 15);
+      }
+
+      /* ======================================================================
+         7. 19 რეალისტური 3D ანატომიური მოდელის აგება
+         ====================================================================== */
+      function buildHeartMesh(list, w, h, scale, cx, cy, cz, beat) {
+        // რეალისტური 4-საკნიანი გულის კუნთოვანი კორპუსი (მიოკარდიუმი)
+        pushParametricSurface(
+          list, w, h, 22, 26,
+          (u, v) => {
+            const th = u * Math.PI;
+            const ph = v * Math.PI * 2;
+            // გულის ასიმეტრიული ფორმა: ზემოთ ფართო, ქვემოთ მარცხნივ დახრილი მწვერვალი
+            const taper = Math.pow(Math.sin(th), 0.78) * (1 - u * 0.28);
+            const sulcus = 1 - 0.08 * Math.exp(-Math.pow(Math.sin(ph), 2) * 14); // პარკუჭთაშუა ღარი
+            const x = cx + scale * beat * (54 * taper * sulcus * Math.cos(ph) + u * 14);
+            const y = cy + scale * beat * (-66 * Math.cos(th));
+            const z = cz + scale * beat * (44 * taper * sulcus * Math.sin(ph));
+            return [x, y, z];
+          },
+          (u, v) => {
+            const ph = v * Math.PI * 2;
+            const isLeft = Math.cos(ph) > 0.05;
+            if (u < 0.28) return isLeft ? [225, 68, 68] : [75, 115, 195]; // წინაგულები
+            return isLeft ? [195, 32, 44] : [155, 42, 68]; // პარკუჭები
+          },
+          { specPower: 28, specStrength: 0.45 }
+        );
+
+        // აორტის რკალი (Aortic Arch)
+        const aortaPts = [];
+        for (let i = 0; i <= 14; i++) {
+          const a = (i / 14) * Math.PI * 1.15;
+          aortaPts.push({
+            x: cx + scale * (-6 + Math.cos(a) * 26),
+            y: cy + scale * (-56 - Math.sin(a) * 44),
+            z: cz + scale * (-6 + Math.sin(a) * 10),
+            r: scale * 10.5
+          });
+        }
+        pushTubeMesh(list, w, h, aortaPts, 14, [220, 38, 38], { specPower: 26, specStrength: 0.42 });
+
+        // ფილტვის ღერო (Pulmonary Trunk)
+        const pulmPts = [
+          { x: cx + scale * (-12), y: cy + scale * (-45), z: cz + scale * 18, r: scale * 9 },
+          { x: cx + scale * (-4), y: cy + scale * (-74), z: cz + scale * 12, r: scale * 8.5 },
+          { x: cx + scale * (-36), y: cy + scale * (-82), z: cz + scale * 4, r: scale * 7 }
+        ];
+        pushTubeMesh(list, w, h, pulmPts, 12, [59, 130, 246], { specPower: 24, specStrength: 0.38 });
+
+        // ზედა ღრუ ვენა (Superior Vena Cava)
+        const svcPts = [
+          { x: cx + scale * (-32), y: cy + scale * (-102), z: cz + scale * (-10), r: scale * 8.5 },
+          { x: cx + scale * (-30), y: cy + scale * (-46), z: cz + scale * (-8), r: scale * 9 }
+        ];
+        pushTubeMesh(list, w, h, svcPts, 12, [37, 99, 235], { specPower: 22, specStrength: 0.35 });
+
+        // გვირგვინოვანი (კორონარული) არტერიები გულის ზედაპირზე
+        const corPts = [];
+        for (let i = 0; i <= 12; i++) {
+          const u = 0.25 + (i / 12) * 0.62;
+          const th = u * Math.PI;
+          const taper = Math.pow(Math.sin(th), 0.78) * (1 - u * 0.28);
+          corPts.push({
+            x: cx + scale * beat * (10 + u * 16),
+            y: cy + scale * beat * (-66 * Math.cos(th)),
+            z: cz + scale * beat * (45.5 * taper),
+            r: scale * (2.6 - u * 1.2)
+          });
+        }
+        pushTubeMesh(list, w, h, corPts, 8, [248, 113, 113]);
+      }
+
+      function renderModel3D(key, w, h, t) {
+        const items = [];
+
+        // ====================================================================
+        // 1. სისხლის მიმოქცევის სისტემა
+        // ====================================================================
+        if (key === "circulatory_system") {
+          const beat = Math.pow(Math.sin(t * 4.0), 6) * 0.14 + 1;
+          buildHeartMesh(items, w, h, 0.68, 0, -12, 0, beat);
+
+          // არტერიული და ვენური მაგისტრალური წრეები (მოცულობითი 3D სისხლძარღვები)
+          const artLoop = [];
+          const veinLoop = [];
+          for (let i = 0; i <= 36; i++) {
+            const a = (i / 36) * Math.PI;
+            artLoop.push({
+              x: Math.sin(a) * 98,
+              y: -Math.cos(a) * 108,
+              z: Math.sin(a * 2) * 28,
+              r: 5.5 - Math.sin(a) * 1.5
+            });
+            veinLoop.push({
+              x: -Math.sin(a) * 98,
+              y: -Math.cos(a) * 108,
+              z: -Math.sin(a * 2) * 28,
+              r: 5.8 - Math.sin(a) * 1.5
+            });
+          }
+          pushTubeMesh(items, w, h, artLoop, 10, [220, 38, 38], { specStrength: 0.4 });
+          pushTubeMesh(items, w, h, veinLoop, 10, [37, 99, 235], { specStrength: 0.4 });
+
+          // მოძრავი ერითროციტები (ჟანგბადიანი და ვენური)
+          for (let m = 0; m < 10; m++) {
+            const prog = (t * 0.55 + m / 10) % 1;
+            const a = prog * Math.PI;
+            pushGlossySphere(items, w, h, Math.sin(a) * 98, -Math.cos(a) * 108, Math.sin(a * 2) * 28, 6.2, [252, 165, 165], true);
+            pushGlossySphere(items, w, h, -Math.sin(a) * 98, Math.cos(a) * 108, -Math.sin(a * 2) * 28, 6.2, [147, 197, 253], true);
+          }
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(0, -15, 34, w, h), "გული");
+          drawTag(proj(98, 0, 0, w, h), "არტერიული წრე (O₂)");
+          drawTag(proj(-98, 0, 0, w, h), "ვენური წრე (CO₂)");
+        }
+
+        else if (key === "organ_heart") {
+          const beat = Math.pow(Math.sin(t * 4.2), 6) * 0.16 + 1;
+          buildHeartMesh(items, w, h, 1.15, 0, 14, 0, beat);
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(-6, -104, 8, w, h), "აორტის რკალი");
+          drawTag(proj(48, 22, 30, w, h), "მარცხენა პარკუჭი");
+          drawTag(proj(-52, 15, 25, w, h), "მარჯვენა პარკუჭი");
+          drawTag(proj(-36, -85, -8, w, h), "ზედა ღრუ ვენა");
+        }
+
+        else if (key === "organ_arteries") {
+          // 3D განივკვეთილი არტერია: სქელი კუნთოვანი კედელი + შიგნით მფრინავი ერითროციტები
+          const spinePts = [];
+          for (let i = 0; i <= 24; i++) {
+            const p = i / 24;
+            spinePts.push({
+              x: Math.sin(p * Math.PI * 1.4) * 26,
+              y: -115 + p * 230,
+              z: Math.cos(p * Math.PI * 1.2) * 18,
+              r: 34
+            });
+          }
+          // გარე ელასტიკური და კუნთოვანი გარსი (გამჭვირვალე წინა კედლით)
+          pushTubeMesh(items, w, h, spinePts, 22, [215, 38, 56], {
+            alpha: 0.42,
+            doubleSided: true,
+            capStart: false,
+            capEnd: false,
+            specPower: 30,
+            specStrength: 0.5
+          });
+
+          // შიდა სქელი კედლის რგოლები ზედა და ქვედა ბოლოებზე
+          const topRing = [
+            { x: spinePts[0].x, y: spinePts[0].y - 3, z: spinePts[0].z, r: 34 },
+            { x: spinePts[1].x, y: spinePts[1].y, z: spinePts[1].z, r: 34 }
+          ];
+          pushTubeMesh(items, w, h, topRing, 22, [244, 114, 128], { capStart: false, capEnd: false });
+
+          // ნაკადში მოძრავი ერითროციტები
+          for (let e = 0; e < 18; e++) {
+            const prog = (t * 0.9 + e / 18) % 1;
+            const ang = e * 2.3;
+            const radOff = (e % 3) * 7;
+            const ex = Math.sin(prog * Math.PI * 1.4) * 26 + Math.cos(ang) * radOff;
+            const ey = -110 + prog * 220;
+            const ez = Math.cos(prog * Math.PI * 1.2) * 18 + Math.sin(ang) * radOff;
+            pushGlossySphere(items, w, h, ex, ey, ez, 7.2, [239, 68, 68], false);
+          }
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(36, -65, 15, w, h), "სქელი კუნთოვანი კედელი");
+          drawTag(proj(0, 15, 0, w, h), "ერითროციტების ნაკადი");
+        }
+
+        else if (key === "organ_veins") {
+          // 3D ვენა ჯიბისებრი სარქვლებით (Pocket Valves)
+          const veinPts = [
+            { x: 0, y: -115, z: 0, r: 35 },
+            { x: 0, y: 0, z: 0, r: 36 },
+            { x: 0, y: 115, z: 0, r: 35 }
+          ];
+          pushTubeMesh(items, w, h, veinPts, 24, [37, 99, 235], {
+            alpha: 0.34,
+            doubleSided: true,
+            capStart: false,
+            capEnd: false,
+            specPower: 25
+          });
+
+          // ორი წყვილი 3D ჯიბისებრი სარქველი
+          const valvePhase = Math.sin(t * 3.2);
+          const gap = valvePhase > 0 ? 5 : 22;
+
+          [-35, 45].forEach(vy => {
+            const leftValve = [
+              { x: -34, y: vy + 18, z: 0, rx: 4, rz: 24 },
+              { x: -gap, y: vy - 14, z: 0, rx: 3, rz: 16 }
+            ];
+            const rightValve = [
+              { x: 34, y: vy + 18, z: 0, rx: 4, rz: 24 },
+              { x: gap, y: vy - 14, z: 0, rx: 3, rz: 16 }
+            ];
+            pushTubeMesh(items, w, h, leftValve, 12, [147, 197, 253], { specStrength: 0.45 });
+            pushTubeMesh(items, w, h, rightValve, 12, [147, 197, 253], { specStrength: 0.45 });
+          });
+
+          // ზემოთ მიმავალი ვენური სისხლის ნაკადი
+          for (let u = 0; u < 14; u++) {
+            const prog = (t * 0.65 + u / 14) % 1;
+            const py = 110 - prog * 220;
+            const ang = u * 1.9;
+            pushGlossySphere(items, w, h, Math.cos(ang) * 14, py, Math.sin(ang) * 14, 6.5, [96, 165, 250], false);
+          }
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(26, -38, 10, w, h), "ჯიბისებრი სარქვლები");
+          drawTag(proj(36, 70, 0, w, h), "ვენის თხელი კედელი");
+        }
+
+        else if (key === "organ_capillaries") {
+          // 3D კაპილარული მიკროქსელი: არტერიოლა -> კაპილარული ბადე -> ვენულა
+          const strands = [-65, -22, 22, 65];
+          strands.forEach((yOff, idx) => {
+            const pts = [];
+            for (let s = 0; s <= 16; s++) {
+              const u = s / 16;
+              const x = -115 + u * 230;
+              const pinch = Math.sin(u * Math.PI);
+              const y = yOff * (0.25 + pinch * 0.85) + Math.sin(u * Math.PI * 2 + idx) * 10;
+              const z = Math.cos(u * Math.PI * 2 + idx * 1.5) * 28 * pinch;
+              // ფერის გრადიენტი წითლიდან (O2) ლურჯისკენ (CO2)
+              const rCol = Math.round(230 * (1 - u) + 45 * u);
+              const bCol = Math.round(55 * (1 - u) + 230 * u);
+              pts.push({
+                x, y, z,
+                r: 10 - pinch * 5.2,
+                rgb: [rCol, 75, bCol]
+              });
+            }
+            pushTubeMesh(items, w, h, pts, 10, [220, 60, 80], { specStrength: 0.4 });
+          });
+
+          // ქსოვილის უჯრედები კაპილარებს შორის
+          const cellCoords = [
+            [-25, -42, 18], [25, -40, -18], [0, 0, 22], [-30, 42, -16], [28, 40, 16]
+          ];
+          cellCoords.forEach(c => {
+            pushGlossySphere(items, w, h, c[0], c[1], c[2], 14, [245, 195, 95], false);
+          });
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(-105, -20, 10, w, h), "არტერიოლა (O₂)");
+          drawTag(proj(0, 0, 24, w, h), "ქსოვილის უჯრედი");
+          drawTag(proj(105, -20, 10, w, h), "ვენულა (CO₂)");
+        }
+
+        // ====================================================================
+        // 2. სასუნთქი სისტემა
+        // ====================================================================
+        else if (key === "respiratory_system" || key === "organ_lungs") {
+          const breath = 1 + Math.sin(t * 2.2) * 0.12;
+
+          // ტრაქეა ხრტილოვანი რგოლებით
+          const trachPts = [];
+          for (let i = 0; i <= 14; i++) {
+            const p = i / 14;
+            const ringRib = 1 + Math.sin(p * Math.PI * 12) * 0.12;
+            trachPts.push({ x: 0, y: -125 + p * 75, z: -4, r: 9.5 * ringRib });
+          }
+          pushTubeMesh(items, w, h, trachPts, 14, [186, 230, 253], { specStrength: 0.45 });
+
+          // მარჯვენა და მარცხენა მთავარი ბრონქები
+          pushTubeMesh(items, w, h, [
+            { x: 0, y: -52, z: -4, r: 8.5 },
+            { x: -34, y: -25, z: 0, r: 7 }
+          ], 10, [125, 211, 252]);
+          pushTubeMesh(items, w, h, [
+            { x: 0, y: -52, z: -4, r: 8.5 },
+            { x: 34, y: -25, z: 0, r: 7 }
+          ], 10, [125, 211, 252]);
+
+          // ორივე ფილტვის რეალისტური 3D ანატომიური გარსი (წილებითა და ღარებით)
+          [-1, 1].forEach(side => {
+            pushParametricSurface(
+              items, w, h, 20, 22,
+              (u, v) => {
+                const th = u * Math.PI;
+                const ph = v * Math.PI * 2;
+                // ფილტვის კონუსური ფორმა: ზემოთ ვიწრო მწვერვალი, ქვემოთ ფართო ჩაზნექილი ფუძე
+                const widthCurve = Math.sin(th) * (0.62 + u * 0.55);
+                const innerFlat = (side * Math.cos(ph) < 0) ? 0.55 : 1.0; // შიდა მედიასტინალური ზედაპირი ბრტყელია
+                // წილთაშუა ღარი (Fissure)
+                const fissure = 1 - 0.09 * Math.exp(-Math.pow((u - 0.52) * 14, 2));
+                const x = side * 48 * breath + side * 42 * breath * widthCurve * innerFlat * fissure * Math.cos(ph);
+                const y = 16 - 78 * breath * Math.cos(th);
+                const z = 44 * breath * widthCurve * fissure * Math.sin(ph);
+                return [x, y, z];
+              },
+              (u, v) => {
+                const isFissure = Math.abs(u - 0.52) < 0.04;
+                return isFissure ? [190, 95, 115] : [235, 138, 152];
+              },
+              { specPower: 22, specStrength: 0.35 }
+            );
+          });
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(0, -108, 10, w, h), "ტრაქეა");
+          drawTag(proj(-55, -15, 32, w, h), "მარჯვენა ფილტვი (3 წილი)");
+          drawTag(proj(55, 25, 32, w, h), "მარცხენა ფილტვი (2 წილი)");
+        }
+
+        else if (key === "organ_trachea") {
+          // დეტალური 3D ტრაქეა C-სებრი ხრტილოვანი ნახევარრგოლებით და ბიფურკაციით
+          for (let r = 0; r < 11; r++) {
+            const y = -112 + r * 18;
+            const ringPts = [];
+            for (let s = 0; s <= 14; s++) {
+              const ang = -Math.PI * 0.78 + (s / 14) * Math.PI * 1.56;
+              ringPts.push({
+                x: Math.sin(ang) * 34,
+                y: y,
+                z: Math.cos(ang) * 34,
+                r: 6.2
+              });
+            }
+            pushTubeMesh(items, w, h, ringPts, 10, [186, 230, 253], { specPower: 32, specStrength: 0.5 });
+          }
+
+          // შიდა ლორწოვანი მილი
+          pushTubeMesh(items, w, h, [
+            { x: 0, y: -116, z: 0, r: 29 },
+            { x: 0, y: 74, z: 0, r: 29 }
+          ], 20, [244, 114, 138], { alpha: 0.78, specStrength: 0.3 });
+
+          // ქვედა განშტოება (ბრონქების დასაწყისი)
+          pushTubeMesh(items, w, h, [
+            { x: 0, y: 70, z: 0, r: 26 },
+            { x: -48, y: 122, z: 0, r: 17 }
+          ], 14, [147, 197, 253]);
+          pushTubeMesh(items, w, h, [
+            { x: 0, y: 70, z: 0, r: 26 },
+            { x: 48, y: 122, z: 0, r: 17 }
+          ], 14, [147, 197, 253]);
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(38, -45, 10, w, h), "ხრტილოვანი ნახევარრგოლები");
+          drawTag(proj(0, 15, 30, w, h), "ლორწოვანი გარსი");
+          drawTag(proj(44, 115, 10, w, h), "მთავარი ბრონქი");
+        }
+
+        else if (key === "organ_bronchi") {
+          // 3D ბრონქული ხე და ალვეოლური მტევნები
+          function buildBronchialTree(x, y, z, len, angZ, angY, depth, thick) {
+            if (depth === 0) return;
+            const nx = x + Math.sin(angZ) * Math.cos(angY) * len;
+            const ny = y + Math.cos(angZ) * len;
+            const nz = z + Math.sin(angZ) * Math.sin(angY) * len;
+
+            const col = depth > 2 ? [14, 165, 233] : [56, 189, 248];
+            pushTubeMesh(items, w, h, [
+              { x, y, z, r: thick },
+              { x: nx, y: ny, z: nz, r: thick * 0.75 }
+            ], 10, col, { specStrength: 0.4 });
+
+            if (depth === 1) {
+              // ალვეოლური ბუშტუკების მტევანი ბოლოებზე
+              pushGlossySphere(items, w, h, nx, ny + 4, nz, 7.5, [251, 146, 160], false);
+              pushGlossySphere(items, w, h, nx + 5, ny, nz + 4, 6.2, [253, 164, 175], false);
+              pushGlossySphere(items, w, h, nx - 5, ny + 2, nz - 4, 6.2, [253, 164, 175], false);
+            }
+
+            buildBronchialTree(nx, ny, nz, len * 0.76, angZ + 0.5, angY + 0.45, depth - 1, thick * 0.72);
+            buildBronchialTree(nx, ny, nz, len * 0.76, angZ - 0.5, angY - 0.45, depth - 1, thick * 0.72);
+          }
+
+          buildBronchialTree(0, -118, 0, 56, 0, 0, 4, 12);
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(0, -95, 12, w, h), "ტრაქეა და მთავარი ბრონქები");
+          drawTag(proj(68, 65, 20, w, h), "ალვეოლური ბუშტუკები");
+        }
+
+        else if (key === "organ_diaphragm") {
+          // გუმბათისებრი მოცულობითი 3D დიაფრაგმა
+          const contract = Math.sin(t * 2.4) * 22;
+
+          pushParametricSurface(
+            items, w, h, 16, 28,
+            (u, v) => {
+              const rad = u * 108;
+              const ang = v * Math.PI * 2;
+              // ორგუმბათიანი ანატომიური ფორმა (მარჯვენა გუმბათი ოდნავ მაღალია ღვიძლის გამო)
+              const doubleDome = 1 + 0.14 * Math.sin(ang);
+              const domeHeight = (58 - contract) * Math.cos(u * (Math.PI / 2)) * doubleDome;
+              const x = Math.cos(ang) * rad;
+              const y = 38 - domeHeight;
+              const z = Math.sin(ang) * rad * 0.76;
+              return [x, y, z];
+            },
+            (u, v) => {
+              // ცენტრალური მყესოვანი ნაწილი ღია ფერისაა, პერიფერია კი წითელი კუნთოვანი
+              return u < 0.34 ? [241, 245, 249] : [205, 62, 74];
+            },
+            { doubleSided: true, specPower: 22, specStrength: 0.38 }
+          );
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(0, -24 + contract * 0.7, 0, w, h), "მყესოვანი ცენტრი");
+          drawTag(proj(75, 22, 15, w, h), "კუნთოვანი ნაწილი");
+        }
+
+        // ====================================================================
+        // 3. ნერვული სისტემა
+        // ====================================================================
+        else if (key === "nervous_system") {
+          // თავის ტვინი ზემოთ
+          [-1, 1].forEach(side => {
+            pushParametricSurface(
+              items, w, h, 12, 16,
+              (u, v) => {
+                const th = u * Math.PI;
+                const ph = v * Math.PI * 2;
+                const fold = 1 + Math.sin(th * 7 + ph * 5) * 0.05;
+                const x = side * 20 + side * Math.sin(th) * Math.abs(Math.cos(ph)) * 34 * fold;
+                const y = -74 - Math.cos(th) * 34 * fold;
+                const z = Math.sin(th) * Math.sin(ph) * 44 * fold;
+                return [x, y, z];
+              },
+              () => [236, 175, 192],
+              { specPower: 20, specStrength: 0.35 }
+            );
+          });
+
+          // ზურგის ტვინი
+          pushTubeMesh(items, w, h, [
+            { x: 0, y: -42, z: -6, r: 7.5 },
+            { x: 0, y: 118, z: 4, r: 5.5 }
+          ], 12, [250, 204, 21], { specStrength: 0.4 });
+
+          // პერიფერიული ნერვული განშტოებები იმპულსებით
+          for (let b = 0; b < 6; b++) {
+            const yb = -22 + b * 24;
+            [-1, 1].forEach(s => {
+              const pts = [
+                { x: 0, y: yb, z: 0, r: 3.6 },
+                { x: s * 45, y: yb + 12, z: Math.sin(b + s) * 18, r: 2.5 },
+                { x: s * 86, y: yb + 26, z: Math.sin(b + s) * 28, r: 1.5 }
+              ];
+              pushTubeMesh(items, w, h, pts, 8, [253, 224, 71]);
+
+              const prog = (t * 1.6 + b * 0.17) % 1;
+              pushGlossySphere(
+                items, w, h,
+                s * 86 * prog,
+                yb + 26 * prog,
+                Math.sin(b + s) * 28 * prog,
+                4.8, [56, 189, 248], true
+              );
+            });
+          }
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(45, -86, 18, w, h), "თავის ტვინი");
+          drawTag(proj(0, 32, 10, w, h), "ზურგის ტვინი");
+          drawTag(proj(78, 55, 15, w, h), "პერიფერიული ნერვები");
+        }
+
+        else if (key === "organ_brain") {
+          // რეალისტური თავის ტვინი: მარჯვენა/მარცხენა ნახევარსფეროები ხვეულებით (Gyri/Sulci), ნათხემი და ღერო
+          [-1, 1].forEach(side => {
+            pushParametricSurface(
+              items, w, h, 24, 28,
+              (u, v) => {
+                const th = u * Math.PI;
+                const ph = v * Math.PI * 2;
+                // ტვინის ქერქის ხვეულები და ღარები
+                const gyri = 1 + (Math.sin(th * 9 + Math.cos(ph * 4) * 2) * Math.cos(ph * 7)) * 0.055;
+                // შუა ღარი (Longitudinal fissure) ნახევარსფეროებს შორის
+                const medialFlatten = (side * Math.cos(ph) < 0) ? 0.16 : 1.0;
+                const x = side * 3 + side * Math.sin(th) * Math.abs(Math.cos(ph)) * 56 * medialFlatten * gyri;
+                const y = -18 - Math.cos(th) * 52 * gyri;
+                const z = Math.sin(th) * Math.sin(ph) * 68 * gyri;
+                return [x, y, z];
+              },
+              (u, v) => {
+                const th = u * Math.PI;
+                const ph = v * Math.PI * 2;
+                const sulcus = Math.sin(th * 9 + Math.cos(ph * 4) * 2) * Math.cos(ph * 7);
+                return sulcus < -0.35 ? [195, 130, 148] : [238, 178, 194];
+              },
+              { specPower: 26, specStrength: 0.42 }
+            );
+          });
+
+          // ნათხემი (Cerebellum) უკანა ქვედა ნაწილში
+          pushParametricSurface(
+            items, w, h, 14, 20,
+            (u, v) => {
+              const th = u * Math.PI;
+              const ph = v * Math.PI * 2;
+              const stria = 1 + Math.sin(th * 16) * 0.04;
+              return [
+                Math.sin(th) * Math.cos(ph) * 38 * stria,
+                34 - Math.cos(th) * 22 * stria,
+                -36 + Math.sin(th) * Math.sin(ph) * 24 * stria
+              ];
+            },
+            () => [212, 145, 168],
+            { specPower: 20, specStrength: 0.35 }
+          );
+
+          // ტვინის ღერო (Brainstem)
+          pushTubeMesh(items, w, h, [
+            { x: 0, y: 12, z: -6, r: 15 },
+            { x: 0, y: 46, z: -12, r: 12 },
+            { x: 0, y: 84, z: -16, r: 9 }
+          ], 14, [245, 208, 218], { specStrength: 0.35 });
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(56, -42, 22, w, h), "დიდი ნახევარსფერო");
+          drawTag(proj(32, 38, -36, w, h), "ნათხემი");
+          drawTag(proj(12, 68, -14, w, h), "ტვინის ღერო");
+        }
+
+        else if (key === "organ_spinal_cord") {
+          // ზურგის ტვინის 3D ცილინდრი ნერვული ფესვებითა და სეგმენტებით
+          const cordPts = [];
+          for (let i = 0; i <= 18; i++) {
+            const p = i / 18;
+            cordPts.push({
+              x: 0,
+              y: -115 + p * 230,
+              z: Math.sin(p * Math.PI) * 14,
+              rx: 18,
+              rz: 14
+            });
+          }
+          pushTubeMesh(items, w, h, cordPts, 18, [248, 250, 252], { specPower: 25, specStrength: 0.42 });
+
+          // წინა და უკანა ნერვული ფესვები (31 წყვილის ილუსტრაცია)
+          for (let s = -5; s <= 5; s++) {
+            const y = s * 20;
+            const zBase = Math.sin(((s + 5) / 10) * Math.PI) * 14;
+            [-1, 1].forEach(side => {
+              const rootPts = [
+                { x: side * 14, y: y - 5, z: zBase + 6, r: 3.2 },
+                { x: side * 42, y: y + 4, z: zBase + 4, r: 4.5 }, // სპინალური განგლიონი
+                { x: side * 78, y: y + 16, z: zBase - 6, r: 2.8 }
+              ];
+              pushTubeMesh(items, w, h, rootPts, 8, [250, 204, 21]);
+            });
+          }
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(18, -85, 14, w, h), "ზურგის ტვინი (თეთრი ნივთიერება)");
+          drawTag(proj(64, 15, 8, w, h), "ზურგის ტვინის ნერვი");
+        }
+
+        else if (key === "organ_nerves") {
+          // რეალისტური მულტიპოლარული ნეირონი: სომა, დენდრიტები, მიელინის გარსები და აქსონის დაბოლოებები
+          // ნეირონის სხეული (Soma)
+          pushParametricSurface(
+            items, w, h, 14, 18,
+            (u, v) => {
+              const th = u * Math.PI;
+              const ph = v * Math.PI * 2;
+              const star = 1 + Math.sin(th * 4) * Math.cos(ph * 4) * 0.16;
+              return [
+                -68 + Math.sin(th) * Math.cos(ph) * 24 * star,
+                -Math.cos(th) * 24 * star,
+                Math.sin(th) * Math.sin(ph) * 24 * star
+              ];
+            },
+            () => [139, 92, 246],
+            { specPower: 28, specStrength: 0.45 }
+          );
+
+          // ბირთვი სომის ცენტრში
+          pushGlossySphere(items, w, h, -68, 0, 14, 8, [233, 213, 255], true);
+
+          // დენდრიტები (ტოტებიანი მორჩები)
+          const dendAngles = [
+            [-0.8, 0.4], [-0.4, -0.6], [0.4, 0.7], [0.8, -0.3], [0.0, 0.9], [0.0, -0.9]
+          ];
+          dendAngles.forEach(da => {
+            const dx = Math.cos(da[0]) * Math.cos(da[1]);
+            const dy = Math.sin(da[0]);
+            const dz = Math.cos(da[0]) * Math.sin(da[1]);
+            const mid = { x: -68 - dx * 32, y: dy * 34, z: dz * 34, r: 3.4 };
+            const end1 = { x: mid.x - dx * 22, y: mid.y + 14, z: mid.z + 10, r: 1.4 };
+            const end2 = { x: mid.x - dx * 22, y: mid.y - 14, z: mid.z - 10, r: 1.4 };
+            pushTubeMesh(items, w, h, [{ x: -68, y: 0, z: 0, r: 5 }, mid, end1], 8, [167, 139, 250]);
+            pushTubeMesh(items, w, h, [mid, end2], 8, [167, 139, 250]);
+          });
+
+          // გრძელი აქსონი
+          pushTubeMesh(items, w, h, [
+            { x: -46, y: 0, z: 0, r: 4.2 },
+            { x: 78, y: 0, z: 0, r: 3.2 }
+          ], 10, [192, 132, 252]);
+
+          // მიელინის გარსები (Myelin Sheaths) რანვიეს შევიწროებებით
+          for (let m = 0; m < 4; m++) {
+            const xStart = -34 + m * 27;
+            pushTubeMesh(items, w, h, [
+              { x: xStart, y: 0, z: 0, r: 8.5 },
+              { x: xStart + 21, y: 0, z: 0, r: 8.5 }
+            ], 12, [56, 189, 248], { specPower: 30, specStrength: 0.5 });
+          }
+
+          // აქსონის ტერმინალები (სინაფსური დაბოლოებები)
+          [-26, 0, 26].forEach((ty, idx) => {
+            const tz = (idx - 1) * 18;
+            pushTubeMesh(items, w, h, [
+              { x: 76, y: 0, z: 0, r: 3 },
+              { x: 108, y: ty, z: tz, r: 2 }
+            ], 8, [192, 132, 252]);
+            pushGlossySphere(items, w, h, 110, ty, tz, 5, [250, 204, 21], true);
+          });
+
+          // მოძრავი ელექტრული იმპულსი
+          const pulseX = -46 + ((t * 1.3) % 1) * 154;
+          pushGlossySphere(items, w, h, pulseX, 0, 0, 6.8, [254, 240, 138], true);
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(-75, -34, 10, w, h), "ნეირონის სხეული და დენდრიტები");
+          drawTag(proj(12, -14, 8, w, h), "მიელინის გარსი (აქსონი)");
+          drawTag(proj(110, -26, 0, w, h), "სინაფსური დაბოლოება");
+        }
+
+        // ====================================================================
+        // 4. საჭმლის მომნელებელი სისტემა
+        // ====================================================================
+        else if (key === "digestive_system") {
+          // საყლაპავი მილი
+          pushTubeMesh(items, w, h, [
+            { x: -8, y: -125, z: -4, r: 6.5 },
+            { x: -8, y: -62, z: -2, r: 7 }
+          ], 12, [244, 143, 156]);
+
+          // J-ის ფორმის კუჭი
+          const stomPts = [];
+          for (let i = 0; i <= 16; i++) {
+            const u = i / 16;
+            const ang = u * Math.PI * 1.1;
+            stomPts.push({
+              x: -8 + Math.sin(ang) * 32,
+              y: -62 + u * 52,
+              z: Math.cos(ang) * 10,
+              r: 8 + Math.sin(u * Math.PI) * 17
+            });
+          }
+          pushTubeMesh(items, w, h, stomPts, 14, [235, 118, 134], { specStrength: 0.4 });
+
+          // ღვიძლი კუჭის გვერდით
+          pushParametricSurface(
+            items, w, h, 12, 14,
+            (u, v) => {
+              const th = u * Math.PI;
+              const ph = v * Math.PI * 2;
+              const wedge = 1 - u * 0.42;
+              return [
+                -42 + u * 54,
+                -48 + Math.sin(th) * Math.cos(ph) * 24 * wedge,
+                14 + Math.sin(th) * Math.sin(ph) * 20 * wedge
+              ];
+            },
+            () => [165, 58, 48],
+            { specPower: 28, specStrength: 0.45 }
+          );
+
+          // წვრილი ნაწლავის ხვეულები
+          const smallPts = [];
+          for (let i = 0; i <= 42; i++) {
+            const p = i / 42;
+            const ang = p * Math.PI * 7;
+            smallPts.push({
+              x: Math.cos(ang) * 34,
+              y: 4 + p * 86,
+              z: Math.sin(ang) * 24,
+              r: 6.5
+            });
+          }
+          pushTubeMesh(items, w, h, smallPts, 10, [245, 168, 154]);
+
+          // მსხვილი ნაწლავის ჩარჩო (ასწვრივი, განივი, დასწვრივი კოლინჯი)
+          const colonPts = [
+            { x: -56, y: 94, z: 4, r: 11 },
+            { x: -56, y: 2, z: 6, r: 12 },
+            { x: 0, y: -4, z: 12, r: 12 },
+            { x: 56, y: 2, z: 6, r: 12 },
+            { x: 56, y: 94, z: 4, r: 11 },
+            { x: 14, y: 114, z: -4, r: 10 }
+          ];
+          pushTubeMesh(items, w, h, colonPts, 12, [217, 119, 108]);
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(-42, -55, 22, w, h), "ღვიძლი");
+          drawTag(proj(26, -34, 12, w, h), "კუჭი");
+          drawTag(proj(0, 48, 26, w, h), "წვრილი ნაწლავი");
+          drawTag(proj(58, 35, 8, w, h), "მსხვილი ნაწლავი");
+        }
+
+        else if (key === "organ_esophagus") {
+          // პერისტალტიკური შეკუმშვის ტალღის რეალისტური 3D მოდელი
+          const waveY = -105 + ((t * 0.75) % 1) * 210;
+          const esoPts = [];
+          for (let i = 0; i <= 28; i++) {
+            const p = i / 28;
+            const y = -115 + p * 230;
+            const dist = Math.abs(y - waveY);
+            const bulge = dist < 34 ? Math.cos((dist / 34) * (Math.PI / 2)) * 15 : 0;
+            const pinch = (y < waveY - 22 && y > waveY - 52) ? -5 : 0;
+            esoPts.push({
+              x: Math.sin(p * 2.2) * 8,
+              y: y,
+              z: 0,
+              r: 17 + bulge + pinch
+            });
+          }
+          pushTubeMesh(items, w, h, esoPts, 18, [232, 121, 138], {
+            alpha: 0.78,
+            specPower: 24,
+            specStrength: 0.4
+          });
+
+          // საკვების გუნდა (Bolus) მილის შიგნით
+          const bolusX = Math.sin(((waveY + 115) / 230) * 2.2) * 8;
+          pushGlossySphere(items, w, h, bolusX, waveY, 0, 14, [250, 204, 21], true);
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(26, waveY, 10, w, h), "პერისტალტიკური ტალღა და საკვების გუნდა");
+        }
+
+        else if (key === "organ_stomach") {
+          // რეალისტური J-ისებრი კუჭი დიდი და მცირე სიმრუდით, სფინქტერებითა და კუჭის ნაოჭებით
+          const stomPts = [];
+          for (let i = 0; i <= 24; i++) {
+            const u = i / 24;
+            const ang = u * Math.PI * 1.18;
+            const x = -22 + Math.sin(ang) * 58;
+            const y = -82 + u * 156;
+            const z = Math.cos(ang) * 16;
+            // კუჭის ფართო სხეული და შევიწროებული პილორული ნაწილი
+            const r = 12 + Math.pow(Math.sin(u * Math.PI), 0.72) * 34;
+            stomPts.push({ x, y, z, r });
+          }
+          pushTubeMesh(items, w, h, stomPts, 20, [228, 108, 126], {
+            specPower: 26,
+            specStrength: 0.44
+          });
+
+          // საყლაპავის შემავალი ნაწილი ზემოთ
+          pushTubeMesh(items, w, h, [
+            { x: -22, y: -118, z: 14, r: 12 },
+            { x: -22, y: -80, z: 16, r: 13 }
+          ], 14, [244, 143, 156]);
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(-22, -108, 16, w, h), "საყლაპავი (შესავალი)");
+          drawTag(proj(42, -5, 22, w, h), "კუჭის დიდი სიმრუდე");
+          drawTag(proj(-48, 68, -10, w, h), "თორმეტგოჯა ნაწლავში გადასვლა");
+        }
+
+        else if (key === "organ_liver") {
+          // რეალისტური სოლისებრი ღვიძლი (მარჯვენა დიდი და მარცხენა მცირე წილი) + მწვანე ნაღვლის ბუშტი
+          pushParametricSurface(
+            items, w, h, 20, 22,
+            (u, v) => {
+              const th = u * Math.PI;
+              const ph = v * Math.PI * 2;
+              // მარცხნიდან (მარჯვენა წილი, დიდი) მარჯვნივ (მარცხენა წილი, ვიწრო) სოლისებრი შევიწროება
+              const xNorm = -Math.cos(th); // -1-დან +1-მდე
+              const taper = 1 - (xNorm + 1) * 0.34;
+              const dome = Math.sin(th);
+              const x = xNorm * 82;
+              const y = -12 + dome * Math.cos(ph) * 44 * taper - xNorm * 12;
+              const z = dome * Math.sin(ph) * 36 * taper;
+              return [x, y, z];
+            },
+            (u, v) => {
+              // ნამგლისებრი იოგის გამყოფი ზოლი
+              const isLigament = Math.abs(u - 0.58) < 0.03;
+              return isLigament ? [235, 195, 185] : [158, 48, 42];
+            },
+            { specPower: 32, specStrength: 0.48 }
+          );
+
+          // ნაღვლის ბუშტი ღვიძლის ქვედა ზედაპირზე
+          const gbPts = [
+            { x: -24, y: 18, z: 16, r: 5 },
+            { x: -28, y: 34, z: 22, r: 10 },
+            { x: -30, y: 46, z: 25, r: 8 }
+          ];
+          pushTubeMesh(items, w, h, gbPts, 14, [16, 185, 129], { specPower: 30, specStrength: 0.5 });
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(-46, -42, 22, w, h), "ღვიძლის მარჯვენა წილი");
+          drawTag(proj(48, -28, 16, w, h), "ღვიძლის მარცხენა წილი");
+          drawTag(proj(-30, 44, 28, w, h), "ნაღვლის ბუშტი");
+        }
+
+        else if (key === "organ_intestines") {
+          // წვრილი ნაწლავის მრავალხვეული 3D მილი ცენტრში
+          const smallPts = [];
+          for (let i = 0; i <= 64; i++) {
+            const p = i / 64;
+            const ang = p * Math.PI * 9;
+            const radX = 36 + Math.sin(p * Math.PI * 3) * 10;
+            const radZ = 26 + Math.cos(p * Math.PI * 2) * 8;
+            smallPts.push({
+              x: Math.cos(ang) * radX,
+              y: -52 + p * 118,
+              z: Math.sin(ang) * radZ,
+              r: 8.2
+            });
+          }
+          pushTubeMesh(items, w, h, smallPts, 12, [244, 158, 142], { specStrength: 0.35 });
+
+          // მსხვილი ნაწლავის გარე ჩარჩო (ჰაუსტრებით — სეგმენტირებული ამობურცულობებით)
+          const colonWaypoints = [
+            [-68, 72, 6], [-72, 24, 8], [-70, -28, 8], [-64, -74, 10],
+            [-22, -82, 16], [22, -82, 16], [64, -74, 10],
+            [70, -28, 8], [72, 24, 8], [68, 72, 6], [24, 96, -2], [0, 114, -8]
+          ];
+          const colonPts = [];
+          for (let i = 0; i < colonWaypoints.length - 1; i++) {
+            const a = colonWaypoints[i], b = colonWaypoints[i + 1];
+            for (let s = 0; s < 4; s++) {
+              const f = s / 4;
+              const haustra = 1 + Math.sin((i * 4 + s) * Math.PI * 0.9) * 0.14;
+              colonPts.push({
+                x: a[0] + (b[0] - a[0]) * f,
+                y: a[1] + (b[1] - a[1]) * f,
+                z: a[2] + (b[2] - a[2]) * f,
+                r: 14.5 * haustra
+              });
+            }
+          }
+          pushTubeMesh(items, w, h, colonPts, 14, [214, 112, 102], { specStrength: 0.38 });
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(0, 10, 32, w, h), "წვრილი ნაწლავი");
+          drawTag(proj(74, -35, 10, w, h), "მსხვილი ნაწლავი");
+        }
+
+        // ====================================================================
+        // 5. საყრდენ-მამოძრავებელი სისტემა
+        // ====================================================================
+        else if (key === "musculoskeletal_system") {
+          const flex = (Math.sin(t * 2.2) + 1) * 0.35;
+
+          // ხერხემლის სვეტი მარცხნივ
+          for (let i = -5; i <= 5; i++) {
+            const y = i * 19;
+            const z = Math.sin(i * 0.4) * 14;
+            pushTubeMesh(items, w, h, [
+              { x: -45, y: y - 6, z, r: 10 },
+              { x: -45, y: y + 6, z, r: 10 }
+            ], 12, [241, 245, 249]);
+          }
+
+          // ზედა კიდურის ძვლები (მხრის ძვალი + წინამხარი) და შეკუმშვადი ბიცეფსი
+          const sh = [-5, -75, 12];
+          const el = [-5, 12, 12];
+          const wr = [-5 + Math.sin(0.55 + flex) * 76, 12 + Math.cos(0.55 + flex) * 76, 12];
+
+          // მხრის ძვალი (Humerus)
+          pushTubeMesh(items, w, h, [
+            { x: sh[0], y: sh[1], z: sh[2], r: 11 },
+            { x: sh[0], y: sh[1] + 15, z: sh[2], r: 7.5 },
+            { x: el[0], y: el[1] - 12, z: el[2], r: 7.5 },
+            { x: el[0], y: el[1], z: el[2], r: 10.5 }
+          ], 12, [248, 250, 252]);
+
+          // წინამხრის ძვალი (Radius/Ulna)
+          pushTubeMesh(items, w, h, [
+            { x: el[0], y: el[1], z: el[2], r: 9.5 },
+            { x: wr[0], y: wr[1], z: wr[2], r: 7.5 }
+          ], 12, [248, 250, 252]);
+
+          // ბიცეფსის კუნთი (იკუმშება და მსხვილდება მოხრისას)
+          const midX = (sh[0] + el[0]) * 0.5 + 14;
+          const midY = (sh[1] + el[1]) * 0.5;
+          const midZ = sh[2] + 6;
+          pushTubeMesh(items, w, h, [
+            { x: sh[0] + 6, y: sh[1] + 8, z: sh[2] + 4, r: 4 },
+            { x: midX, y: midY, z: midZ, r: 12 + flex * 8 },
+            { x: el[0] + 12, y: el[1] + 8, z: el[2] + 4, r: 4 }
+          ], 14, [215, 48, 62], { specPower: 25, specStrength: 0.42 });
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(-45, -75, 10, w, h), "ხერხემლის მალები");
+          drawTag(proj(22, -32, 18, w, h), "ჩონჩხის კუნთი (ბიცეფსი)");
+          drawTag(proj(wr[0], wr[1], wr[2], w, h), "სახსრით მოძრავი ძვალი");
+        }
+
+        else if (key === "organ_skull") {
+          // რეალისტური 3D თავის ქალა: ტვინის ქალა, ყვრიმალები, თვალბუდეები და მოძრავი ქვედა ყბა
+          pushParametricSurface(
+            items, w, h, 20, 24,
+            (u, v) => {
+              const th = u * Math.PI * 0.85;
+              const ph = v * Math.PI * 2;
+              // წინა ნაწილში (sin(ph) > 0) სახის ჩონჩხის ფორმირება
+              const isFront = Math.sin(ph) > 0.35 && u > 0.42;
+              const faceScale = isFront ? 0.78 : 1.0;
+              const x = Math.sin(th) * Math.cos(ph) * 56 * faceScale;
+              const y = -28 - Math.cos(th) * 64;
+              const z = Math.sin(th) * Math.sin(ph) * 68;
+              return [x, y, z];
+            },
+            () => [244, 241, 232],
+            { specPower: 24, specStrength: 0.38 }
+          );
+
+          // თვალბუდეები (Orbits)
+          [-21, 21].forEach(ex => {
+            pushGlossySphere(items, w, h, ex, -14, 56, 13.5, [22, 32, 48], false);
+          });
+
+          // ცხვირის ძვლოვანი ღრუ
+          pushTubeMesh(items, w, h, [
+            { x: 0, y: -12, z: 62, rx: 4, rz: 4 },
+            { x: 0, y: 8, z: 60, rx: 8, rz: 5 }
+          ], 10, [30, 41, 59]);
+
+          // ზედა ყბა (Maxilla) და კბილები
+          const upperJaw = [];
+          for (let j = 0; j <= 12; j++) {
+            const a = (j / 12) * Math.PI;
+            upperJaw.push({
+              x: -Math.cos(a) * 28,
+              y: 18,
+              z: 24 + Math.sin(a) * 36,
+              r: 6.5
+            });
+          }
+          pushTubeMesh(items, w, h, upperJaw, 10, [245, 242, 235]);
+
+          // მოძრავი ქვედა ყბა (Mandible)
+          const jawOpen = Math.abs(Math.sin(t * 2.0)) * 13;
+          const lowerJaw = [
+            { x: -34, y: 8, z: 12, r: 6 },
+            { x: -28, y: 36 + jawOpen * 0.6, z: 26, r: 7 },
+            { x: 0, y: 44 + jawOpen, z: 54, r: 8.5 },
+            { x: 28, y: 36 + jawOpen * 0.6, z: 26, r: 7 },
+            { x: 34, y: 8, z: 12, r: 6 }
+          ];
+          pushTubeMesh(items, w, h, lowerJaw, 12, [238, 234, 222], { specStrength: 0.4 });
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(0, -88, 15, w, h), "ტვინის ქალა");
+          drawTag(proj(24, -14, 62, w, h), "თვალბუდე");
+          drawTag(proj(12, 46 + jawOpen, 54, w, h), "ქვედა ყბა (მოძრავი)");
+        }
+
+        else if (key === "organ_spine") {
+          // რეალისტური S-ისებრი ხერხემლის სვეტი მალის სხეულებით, წვეტიანი მორჩებითა და ხრტილოვანი დისკებით
+          for (let i = -7; i <= 7; i++) {
+            const y = i * 16;
+            const zCurve = Math.sin(i * 0.42) * 22;
+            const scale = 0.82 + ((i + 7) / 14) * 0.35; // ქვემოთ წელის მალები უფრო მსხვილია
+
+            // მალის სხეული (Vertebral Body)
+            pushTubeMesh(items, w, h, [
+              { x: 0, y: y - 5.2, z: zCurve + 8, rx: 16 * scale, rz: 14 * scale },
+              { x: 0, y: y + 5.2, z: zCurve + 8, rx: 16 * scale, rz: 14 * scale }
+            ], 16, [244, 241, 232], { specStrength: 0.38 });
+
+            // უკანა წვეტიანი მორჩი (Spinous Process)
+            pushTubeMesh(items, w, h, [
+              { x: 0, y: y - 2, z: zCurve - 4, r: 5 * scale },
+              { x: 0, y: y + 5, z: zCurve - 24 * scale, r: 3.5 * scale }
+            ], 8, [232, 228, 218]);
+
+            // განივი მორჩები (Transverse Processes)
+            pushTubeMesh(items, w, h, [
+              { x: -24 * scale, y: y, z: zCurve - 4, r: 3.5 * scale },
+              { x: 24 * scale, y: y, z: zCurve - 4, r: 3.5 * scale }
+            ], 8, [232, 228, 218]);
+
+            // მალთაშუა ხრტილოვანი დისკი (Intervertebral Disc)
+            if (i < 7) {
+              const nextZ = Math.sin((i + 1) * 0.42) * 22;
+              pushTubeMesh(items, w, h, [
+                { x: 0, y: y + 5.5, z: zCurve + 8, rx: 15.5 * scale, rz: 13.5 * scale },
+                { x: 0, y: y + 10.5, z: nextZ + 8, rx: 15.5 * scale, rz: 13.5 * scale }
+              ], 16, [56, 189, 248], { specPower: 28, specStrength: 0.45 });
+            }
+          }
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(18, -50, 18, w, h), "მალის სხეული");
+          drawTag(proj(18, 12, 22, w, h), "მალთაშუა დისკი");
+          drawTag(proj(0, -15, -24, w, h), "წვეტიანი მორჩი");
+        }
+
+        else if (key === "organ_ribcage") {
+          // გულმკერდის ყაფაზი: ხერხემალი უკან, მკერდის ძვალი წინ, 10 წყვილი ნეკნი და ხრტილები
+          const breath = 1 + Math.sin(t * 2.2) * 0.065;
+
+          // მკერდის ძვალი (Sternum) წინა მხარეს
+          pushTubeMesh(items, w, h, [
+            { x: 0, y: -74, z: 48 * breath, rx: 12, rz: 5 },
+            { x: 0, y: -44, z: 54 * breath, rx: 10, rz: 4.5 },
+            { x: 0, y: 28, z: 52 * breath, rx: 9, rz: 4 },
+            { x: 0, y: 46, z: 48 * breath, rx: 4, rz: 3 }
+          ], 12, [244, 241, 232]);
+
+          // გულმკერდის ხერხემალი უკანა მხარეს
+          pushTubeMesh(items, w, h, [
+            { x: 0, y: -82, z: -42, r: 9 },
+            { x: 0, y: 74, z: -42, r: 10.5 }
+          ], 12, [232, 228, 218]);
+
+          // ნეკნების წყვილები (ძვლოვანი ნაწილი + წინა ხრტილოვანი შეერთება)
+          for (let r = 0; r < 9; r++) {
+            const u = r / 8;
+            const yBack = -72 + r * 16;
+            const yFront = -64 + r * 13.5;
+            const rx = (44 + Math.sin(u * Math.PI) * 32) * breath;
+            const rz = (42 + Math.sin(u * Math.PI) * 16) * breath;
+
+            [-1, 1].forEach(side => {
+              const bonePts = [];
+              for (let s = 0; s <= 10; s++) {
+                const f = s / 10;
+                const ang = f * Math.PI * 0.78;
+                bonePts.push({
+                  x: side * Math.sin(ang) * rx,
+                  y: yBack + (yFront - yBack) * f + Math.sin(f * Math.PI) * 8,
+                  z: -Math.cos(ang) * rz,
+                  r: 4.2
+                });
+              }
+              pushTubeMesh(items, w, h, bonePts, 8, [244, 241, 232]);
+
+              // ნეკნის ხრტილი (Costal Cartilage) მკერდის ძვალთან
+              const lastB = bonePts[bonePts.length - 1];
+              if (r < 7) {
+                pushTubeMesh(items, w, h, [
+                  { x: lastB.x, y: lastB.y, z: lastB.z, r: 3.8 },
+                  { x: side * 9, y: yFront, z: 51 * breath, r: 3.8 }
+                ], 8, [125, 211, 252]);
+              }
+            });
+          }
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(0, -32, 56, w, h), "მკერდის ძვალი");
+          drawTag(proj(74, -5, 0, w, h), "ნეკნები");
+          drawTag(proj(26, 15, 48, w, h), "ნეკნის ხრტილი");
+        }
+
+        else if (key === "organ_muscles") {
+          // რეალისტური ჩონჩხის კუნთი: მყესები (Tendons), კუნთის მუცელი (Belly) და კუნთოვანი ბოჭკოების კონები (Fascicles)
+          const contract = (Math.sin(t * 2.5) + 1) * 0.5;
+          const halfLen = 78 - contract * 22;
+          const radius = 24 + contract * 15;
+
+          // ზედა და ქვედა თეთრი მკვრივი მყესები
+          pushTubeMesh(items, w, h, [
+            { x: 0, y: -120, z: 0, r: 8.5 },
+            { x: 0, y: -halfLen, z: 0, r: 10.5 }
+          ], 14, [241, 245, 249], { specPower: 30, specStrength: 0.45 });
+
+          pushTubeMesh(items, w, h, [
+            { x: 0, y: halfLen, z: 0, r: 10.5 },
+            { x: 0, y: 120, z: 0, r: 8.5 }
+          ], 14, [241, 245, 249], { specPower: 30, specStrength: 0.45 });
+
+          // კუნთოვანი ბოჭკოების კონები (განივზოლიანი ტექსტურით)
+          const numBundles = 12;
+          for (let b = 0; b < numBundles; b++) {
+            const ang = (b / numBundles) * Math.PI * 2;
+            const bundlePts = [];
+            for (let s = 0; s <= 12; s++) {
+              const u = s / 12;
+              const y = -halfLen + u * (halfLen * 2);
+              const env = Math.sin(u * Math.PI);
+              const rOff = 5 + env * (radius - 5);
+              bundlePts.push({
+                x: Math.cos(ang) * rOff,
+                y: y,
+                z: Math.sin(ang) * rOff,
+                r: 4.5 + env * 3.8
+              });
+            }
+            pushTubeMesh(items, w, h, bundlePts, 10, [212, 42, 56], {
+              specPower: 28,
+              specStrength: 0.45
+            });
+          }
+
+          items.sort((a, b) => b.z - a.z).forEach(i => i.fn());
+          drawTag(proj(10, -104, 0, w, h), "მყესი");
+          drawTag(proj(radius + 8, 0, 0, w, h), "კუნთოვანი ბოჭკოების კონა");
+        }
+      }
+
+      /* ======================================================================
+         8. 60fps ანიმაციის ციკლი
+         ====================================================================== */
+      function loop() {
+        const rect = stage.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+
+        ctx.clearRect(0, 0, w, h);
+
+        if (autoRotate && !dragging) {
+          rotY += 0.007;
+        }
+        time += 0.016;
+
+        drawGrid(w, h);
+
+        if (activeEntity) {
+          renderModel3D(activeEntity.renderKey, w, h, time);
+        }
+
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function startLoop() {
+        if (!rafId) rafId = requestAnimationFrame(loop);
+      }
+
+      function stopLoop() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      window.onload = function () {
+        buildCatalog();
+        updateHeaderNav();
+      };
+    })();
+  </script>
+</body>
+</html>
